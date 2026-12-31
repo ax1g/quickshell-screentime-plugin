@@ -394,7 +394,7 @@ Item {
                 }
 
                 Text {
-                    text: "Insights " + root.currentYear
+                    text: root.currentYear + " Insights"
                     visible: !root.hideYearInsights && root.yearFacts.length > 0
                     color: root.foreground
                     font.family: root.fontFamily
