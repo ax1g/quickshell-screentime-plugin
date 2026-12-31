@@ -46,7 +46,7 @@ TestCase {
         ]
         customCategories: []
         categoryOverrideEntries: []
-        categoryNames: ["Development", "Web Browsing", "Social & Entertainment", "System & Utilities", "Other"]
+        categoryNames: ["Development", "Web Browsing", "Socials & Entertainment", "System & Utilities", "Other"]
         dailyGoalHours: 6
         dailyGoalOptions: [0, 4, 6, 8]
         storageLabel: "1 days · 2 months · 3 archived"
