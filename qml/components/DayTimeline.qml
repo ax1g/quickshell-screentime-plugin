@@ -194,35 +194,57 @@ Column {
 
     Item {
         width: parent.width
-        height: Math.max(categoriesTitle.implicitHeight, addCatToggle.implicitHeight)
+        height: Math.max(categoriesTitleCol.implicitHeight, addCatBtn.implicitHeight)
 
-        Text {
-            id: categoriesTitle
-            text: "CATEGORIES"
-            color: root.foreground
-            opacity: 0.45
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.caption
-            font.bold: true
-            font.letterSpacing: 1.5
+        Column {
+            id: categoriesTitleCol
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
+            spacing: Style.space(2)
+
+            Text {
+                text: "CATEGORIES"
+                color: root.foreground
+                opacity: 0.75
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.bodySmall
+                font.bold: true
+                font.letterSpacing: 1.5
+            }
+
+            Text {
+                text: "Your apps, you categorize"
+                color: root.foreground
+                opacity: 0.45
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.caption
+            }
         }
 
-        Text {
-            id: addCatToggle
-            text: root.showEditor ? "−" : "+"
-            color: root.foreground
-            opacity: 0.7
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.body
-            font.bold: true
+        Rectangle {
+            id: addCatBtn
+            width: Style.space(28)
+            height: Style.space(28)
+            radius: Style.space(6)
+            color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, root.showEditor ? 0.14 : 0.08)
+            border.width: 1
+            border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.14)
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
 
+            Text {
+                anchors.centerIn: parent
+                text: root.showEditor ? "−" : "+"
+                color: root.foreground
+                opacity: 0.85
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.body
+                font.bold: true
+            }
+
             MouseArea {
                 anchors.fill: parent
-                anchors.margins: -Style.space(6)
+                hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: root.showEditor = !root.showEditor
             }
@@ -234,14 +256,6 @@ Column {
         width: parent.width
         spacing: Style.space(6)
         visible: root.showEditor
-
-        Text {
-            text: "Your apps, you categorize"
-            color: root.foreground
-            opacity: 0.45
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.caption
-        }
 
         Row {
             width: parent.width
