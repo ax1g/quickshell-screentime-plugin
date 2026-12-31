@@ -826,7 +826,7 @@ test("day view swaps the donut page and the timeline page", () => {
   // One Model view call over the active day's spans, threaded down.
   assert.match(
     panel,
-    /Model\.daySpanView\(root\.activeDay, root\.activeDayKey, Color\.accent, root\.categoryOverrides, root\.customCategories, root\.categoryColors\)/,
+    /Model\.daySpanView\(root\.activeDay, root\.activeDayKey, Color\.accent, root\.categoryOverrides, root\.customCategories, root\.categoryColors, root\.hiddenCategories\)/,
   )
   assert.match(panel, /DayTimeline \{/)
   assert.match(panel, /visible: root\.dayView === "apps"/)

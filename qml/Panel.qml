@@ -41,7 +41,8 @@ Panel {
     // keeps working.
     readonly property string dayView: root.hideTimeline ? "apps" : Model.parseDayView(root.prefs.dayView, root.prefs.hideDayTimeline)
     readonly property var customCategories: Model.sanitizeCustomCategories(root.prefs.customCategories)
-    readonly property var categoryNames: Model.categoryNames(root.customCategories)
+    readonly property var hiddenCategories: Model.sanitizeHiddenCategories(root.prefs.hiddenCategories)
+    readonly property var categoryNames: Model.categoryNames(root.customCategories, root.hiddenCategories)
     readonly property var categoryOverrides: Model.sanitizeCategoryOverrides(root.prefs.categoryOverrides, root.categoryNames)
     readonly property var categoryColors: Model.sanitizeCategoryColors(root.prefs.categoryColors, root.categoryNames)
     readonly property bool hideYearInsights: root.prefs.hideYearInsights === true
@@ -141,9 +142,20 @@ Panel {
         }
     }
     function addCustomCategory(name, color) {
-        root.writeSetting("customCategories", Model.customCategoriesWith(root.customCategories, name));
-        var c = Model.normalizeHex(color);
         var trimmed = String(name || "").trim();
+        var isDefault = false;
+        for (var i = 0; i < Model.DEFAULT_APP_CATEGORIES.length; i++) {
+            if (Model.DEFAULT_APP_CATEGORIES[i].toLowerCase() === trimmed.toLowerCase()) {
+                isDefault = true;
+                break;
+            }
+        }
+        if (isDefault) {
+            root.writeSetting("hiddenCategories", Model.hiddenCategoriesWithout(root.hiddenCategories, trimmed));
+        } else {
+            root.writeSetting("customCategories", Model.customCategoriesWith(root.customCategories, name));
+        }
+        var c = Model.normalizeHex(color);
         if (trimmed && c) {
             var next = Object.assign({}, root.categoryColors || {});
             next[trimmed] = c;
@@ -151,13 +163,24 @@ Panel {
         }
     }
     function removeCustomCategory(name) {
-        root.writeSetting("customCategories", Model.customCategoriesWithout(root.customCategories, name));
         var trimmed = String(name || "").trim();
-        if (trimmed) {
-            var next = Object.assign({}, root.categoryColors || {});
-            delete next[trimmed];
-            root.writeSetting("categoryColors", next);
+        if (!trimmed)
+            return;
+        var isDefault = false;
+        for (var i = 0; i < Model.DEFAULT_APP_CATEGORIES.length; i++) {
+            if (Model.DEFAULT_APP_CATEGORIES[i].toLowerCase() === trimmed.toLowerCase()) {
+                isDefault = true;
+                break;
+            }
         }
+        if (isDefault) {
+            root.writeSetting("hiddenCategories", Model.hiddenCategoriesWith(root.hiddenCategories, trimmed));
+        } else {
+            root.writeSetting("customCategories", Model.customCategoriesWithout(root.customCategories, trimmed));
+        }
+        var next = Object.assign({}, root.categoryColors || {});
+        delete next[trimmed];
+        root.writeSetting("categoryColors", next);
     }
     function addCategoryOverride(app, category) {
         root.writeSetting("categoryOverrides", Model.categoryOverridesWith(root.categoryOverrides, app, category));
@@ -268,7 +291,7 @@ Panel {
     readonly property var segments: Model.arcSegments(root.groupedApps)
     readonly property var sliceColors: Model.sliceColors(root.groupedApps.length, Color.accent)
     // Day-timeline spans: one view call, threaded down to the strip.
-    readonly property var daySpans: serviceReady ? Model.daySpanView(root.activeDay, root.activeDayKey, Color.accent, root.categoryOverrides, root.customCategories, root.categoryColors) : null
+    readonly property var daySpans: serviceReady ? Model.daySpanView(root.activeDay, root.activeDayKey, Color.accent, root.categoryOverrides, root.customCategories, root.categoryColors, root.hiddenCategories) : null
     // Experimental hourly rhythm for the timeline page; same day, same spans.
     readonly property var dayHours: serviceReady ? Model.dayHourlyView(root.activeDay, Color.accent) : null
     readonly property int groupedCount: root.groupedApps.length

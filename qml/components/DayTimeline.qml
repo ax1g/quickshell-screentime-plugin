@@ -461,44 +461,33 @@ Column {
                 }
             }
             Rectangle {
+                id: catPicker
+                property bool open: false
+                property string selected: ""
                 width: (parent.width - addOverrideBtn.width - Style.space(16)) / 2
                 height: Style.space(28)
                 radius: Style.space(4)
                 color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.08)
                 border.width: 1
                 border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.12)
-                TextInput {
-                    id: overrideCatInput
-                    anchors.fill: parent
-                    anchors.leftMargin: Style.space(8)
-                    anchors.rightMargin: Style.space(8)
-                    verticalAlignment: TextInput.AlignVCenter
-                    color: root.foreground
-                    selectionColor: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.25)
-                    selectedTextColor: root.foreground
-                    font.family: root.fontFamily
-                    font.pixelSize: Style.font.bodySmall
-                    clip: true
-                    onAccepted: {
-                        var a = overrideAppInput.text.trim();
-                        var c = text.trim();
-                        if (a !== "" && c !== "") {
-                            root.categoryOverrideAdded(a, c);
-                            overrideAppInput.text = "";
-                            text = "";
-                        }
-                    }
-                }
                 Text {
-                    anchors.fill: overrideCatInput
+                    anchors.left: parent.left
                     anchors.leftMargin: Style.space(8)
-                    verticalAlignment: Text.AlignVCenter
-                    visible: !overrideCatInput.text && !overrideCatInput.activeFocus
-                    text: "Category"
+                    anchors.right: parent.right
+                    anchors.rightMargin: Style.space(8)
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: catPicker.selected !== "" ? catPicker.selected : "Category ▾"
                     color: root.foreground
-                    opacity: 0.3
+                    opacity: catPicker.selected !== "" ? 0.8 : 0.35
                     font.family: root.fontFamily
                     font.pixelSize: Style.font.bodySmall
+                    elide: Text.ElideRight
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: catPicker.open = !catPicker.open
                 }
             }
             Rectangle {
@@ -524,11 +513,58 @@ Column {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         var a = overrideAppInput.text.trim();
-                        var c = overrideCatInput.text.trim();
+                        var c = catPicker.selected;
                         if (a !== "" && c !== "") {
                             root.categoryOverrideAdded(a, c);
                             overrideAppInput.text = "";
-                            overrideCatInput.text = "";
+                            catPicker.selected = "";
+                            catPicker.open = false;
+                        }
+                    }
+                }
+            }
+        }
+
+        Column {
+            width: parent.width
+            spacing: Style.space(2)
+            visible: catPicker.open
+
+            Text {
+                visible: !root.categoryNames || root.categoryNames.length === 0
+                text: "No categories yet"
+                color: root.foreground
+                opacity: 0.4
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.caption
+                font.italic: true
+            }
+
+            Repeater {
+                model: root.categoryNames
+                Rectangle {
+                    required property var modelData
+                    width: parent.width
+                    height: Style.space(24)
+                    radius: Style.space(4)
+                    color: catPicker.selected === String(modelData) ? Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.14) : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.05)
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: Style.space(8)
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: String(modelData)
+                        color: root.foreground
+                        opacity: 0.8
+                        font.family: root.fontFamily
+                        font.pixelSize: Style.font.caption
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            catPicker.selected = String(modelData);
+                            catPicker.open = false;
                         }
                     }
                 }
