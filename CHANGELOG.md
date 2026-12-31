@@ -8,6 +8,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- The screen-time popup opens correctly on current Omarchy shells.
 - Switching workspaces on multi-monitor setups no longer freezes the shell for a moment.
 - Time around midnight is no longer lost when an app is focused as the day rolls over.
 
