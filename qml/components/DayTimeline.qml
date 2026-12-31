@@ -192,6 +192,13 @@ Column {
         return root.showMore === true;
     }
 
+    Rectangle {
+        width: parent.width
+        height: 1
+        color: root.foreground
+        opacity: 0.12
+    }
+
     Item {
         width: parent.width
         height: Math.max(categoriesTitleCol.implicitHeight, categoryToggleBtn.implicitHeight)
