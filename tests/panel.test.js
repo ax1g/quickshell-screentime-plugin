@@ -797,6 +797,15 @@ test("browsers expand into merged site rows via setting", () => {
   assert.match(menu, /shown: root\.expandBrowser/)
 })
 
+test("donut hover shows the slice percentage, not a duplicate duration", () => {
+  const donut = comp("DonutChart.qml")
+  assert.match(
+    donut,
+    /Model\.pctStr\(donutChart\.hoverMs, donutChart\.dayTotal\)/,
+  )
+  assert.match(donut, /: Model\.fmt\(donutChart\.dayTotal\)/)
+})
+
 test("day view swaps the donut page and the timeline page", () => {
   const timeline = comp("DayTimeline.qml")
   // Donut by default; the retired demo toggle still opts in.

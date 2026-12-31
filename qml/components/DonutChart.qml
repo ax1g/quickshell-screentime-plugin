@@ -163,7 +163,10 @@ Item {
         }
 
         Text {
-            text: Model.fmt(donutChart.sliceHovered ? donutChart.hoverMs : donutChart.dayTotal)
+            // Hover adds the slice's share; the legend already shows duration.
+            text: donutChart.sliceHovered
+                ? Model.pctStr(donutChart.hoverMs, donutChart.dayTotal)
+                : Model.fmt(donutChart.dayTotal)
             color: Qt.darker(donutChart.foreground, 1.4)
             font.family: donutChart.fontFamily
             font.pixelSize: Style.font.caption
