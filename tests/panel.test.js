@@ -853,8 +853,13 @@ test("day view swaps the donut page and the timeline page", () => {
   // SHOW MORE expands every timeline category; SHOW LESS collapses them.
   assert.match(panel, /showMore: root\.expanded/)
   assert.match(timeline, /required property bool showMore/)
-  assert.match(timeline, /onShowMoreChanged: root\.expanded = \(\{\}\)/)
+  assert.match(timeline, /onShowMoreChanged/)
   assert.match(timeline, /return root\.showMore === true/)
+  // Category list scrolls like the app legend (fixed height, flickable).
+  assert.match(panel, /listMaxHeight: root\.legendMaxHeight/)
+  assert.match(timeline, /required property real listMaxHeight/)
+  assert.match(timeline, /Flickable \{/)
+  assert.match(timeline, /interactive: contentHeight > height/)
   assert.match(
     panel,
     /writeSetting\("dayView", root\.dayView === "timeline" \? "apps" : "timeline"\)/,

@@ -18,6 +18,7 @@ Column {
     required property double recordedMs
     required property bool partial
     required property bool showMore
+    required property real listMaxHeight
     required property color foreground
     required property string fontFamily
     required property color tipBackground
@@ -150,7 +151,11 @@ Column {
 
     // A mode change clears per-row overrides so SHOW LESS always closes
     // everything opened under SHOW MORE.
-    onShowMoreChanged: root.expanded = ({});
+    onShowMoreChanged: {
+        root.expanded = ({});
+        categoryScroll.contentY = 0;
+    }
+    onCategoriesChanged: categoryScroll.contentY = 0
 
     function toggleCategory(name) {
         var next = Object.assign({}, root.expanded);
@@ -164,124 +169,145 @@ Column {
         return root.showMore === true;
     }
 
-    Column {
+    Item {
+        id: categoryList
         width: parent.width
-        spacing: Style.space(4)
+        height: root.listMaxHeight
         visible: root.categories.length > 0
 
-        Repeater {
-            model: root.categories
+        // Restart at the top when the model or expansion mode swaps.
+        onVisibleChanged: categoryScroll.contentY = 0
+
+        Flickable {
+            id: categoryScroll
+            anchors.fill: parent
+            clip: true
+            contentWidth: width
+            contentHeight: categoryColumn.implicitHeight
+            interactive: contentHeight > height
+            flickableDirection: Flickable.VerticalFlick
+            boundsBehavior: Flickable.StopAtBounds
 
             Column {
-                id: catDelegate
-                required property var modelData
-                width: parent.width
-                spacing: Style.space(2)
-
-                Item {
-                    id: legendRow
-                    width: parent.width
-                    height: Math.max(expandGlyph.implicitHeight, legendLabel.implicitHeight)
-
-                    Text {
-                        id: expandGlyph
-                        text: root.isExpanded(catDelegate.modelData.category) ? "▼" : "▶"
-                        color: root.foreground
-                        opacity: 0.6
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.caption
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    Rectangle {
-                        id: dot
-                        width: Style.space(8)
-                        height: Style.space(8)
-                        radius: Style.space(4)
-                        color: catDelegate.modelData.color || "transparent"
-                        anchors.left: expandGlyph.right
-                        anchors.leftMargin: Style.space(8)
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    Text {
-                        id: legendLabel
-                        text: catDelegate.modelData.category
-                        color: root.foreground
-                        opacity: 0.75
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.bodySmall
-                        anchors.left: dot.right
-                        anchors.leftMargin: Style.space(8)
-                        anchors.right: legendTime.left
-                        anchors.rightMargin: Style.space(8)
-                        anchors.verticalCenter: parent.verticalCenter
-                        elide: Text.ElideRight
-                    }
-
-                    Text {
-                        id: legendTime
-                        text: Model.fmt(catDelegate.modelData.ms)
-                        color: root.foreground
-                        opacity: 0.45
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.font.caption
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.toggleCategory(catDelegate.modelData.category)
-                    }
-                }
+                id: categoryColumn
+                width: parent.width - Style.space(8)
+                spacing: Style.space(4)
 
                 Repeater {
-                    model: root.isExpanded(catDelegate.modelData.category) ? catDelegate.modelData.apps : []
+                    model: root.categories
 
-                    Item {
+                    Column {
+                        id: catDelegate
                         required property var modelData
                         width: parent.width
-                        height: Math.max(appDot.height, appLabel.implicitHeight)
+                        spacing: Style.space(2)
 
-                        Rectangle {
-                            id: appDot
-                            width: Style.space(6)
-                            height: Style.space(6)
-                            radius: Style.space(3)
-                            color: catDelegate.modelData.color || "transparent"
-                            anchors.left: parent.left
-                            anchors.leftMargin: Style.space(16)
-                            anchors.verticalCenter: parent.verticalCenter
+                        Item {
+                            id: legendRow
+                            width: parent.width
+                            height: Math.max(expandGlyph.implicitHeight, legendLabel.implicitHeight)
+
+                            Text {
+                                id: expandGlyph
+                                text: root.isExpanded(catDelegate.modelData.category) ? "▼" : "▶"
+                                color: root.foreground
+                                opacity: 0.6
+                                font.family: root.fontFamily
+                                font.pixelSize: Style.font.caption
+                                anchors.left: parent.left
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            Rectangle {
+                                id: dot
+                                width: Style.space(8)
+                                height: Style.space(8)
+                                radius: Style.space(4)
+                                color: catDelegate.modelData.color || "transparent"
+                                anchors.left: expandGlyph.right
+                                anchors.leftMargin: Style.space(8)
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            Text {
+                                id: legendLabel
+                                text: catDelegate.modelData.category
+                                color: root.foreground
+                                opacity: 0.75
+                                font.family: root.fontFamily
+                                font.pixelSize: Style.font.bodySmall
+                                anchors.left: dot.right
+                                anchors.leftMargin: Style.space(8)
+                                anchors.right: legendTime.left
+                                anchors.rightMargin: Style.space(8)
+                                anchors.verticalCenter: parent.verticalCenter
+                                elide: Text.ElideRight
+                            }
+
+                            Text {
+                                id: legendTime
+                                text: Model.fmt(catDelegate.modelData.ms)
+                                color: root.foreground
+                                opacity: 0.45
+                                font.family: root.fontFamily
+                                font.pixelSize: Style.font.caption
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.toggleCategory(catDelegate.modelData.category)
+                            }
                         }
 
-                        Text {
-                            id: appLabel
-                            text: Model.displayName(modelData.app)
-                            color: root.foreground
-                            opacity: 0.75
-                            font.family: root.fontFamily
-                            font.pixelSize: Style.font.bodySmall
-                            anchors.left: appDot.right
-                            anchors.leftMargin: Style.space(8)
-                            anchors.right: appTime.left
-                            anchors.rightMargin: Style.space(8)
-                            anchors.verticalCenter: parent.verticalCenter
-                            elide: Text.ElideRight
-                        }
+                        Repeater {
+                            model: root.isExpanded(catDelegate.modelData.category) ? catDelegate.modelData.apps : []
 
-                        Text {
-                            id: appTime
-                            text: Model.fmt(modelData.ms)
-                            color: root.foreground
-                            opacity: 0.45
-                            font.family: root.fontFamily
-                            font.pixelSize: Style.font.caption
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
+                            Item {
+                                required property var modelData
+                                width: parent.width
+                                height: Math.max(appDot.height, appLabel.implicitHeight)
+
+                                Rectangle {
+                                    id: appDot
+                                    width: Style.space(6)
+                                    height: Style.space(6)
+                                    radius: Style.space(3)
+                                    color: catDelegate.modelData.color || "transparent"
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: Style.space(16)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+
+                                Text {
+                                    id: appLabel
+                                    text: Model.displayName(modelData.app)
+                                    color: root.foreground
+                                    opacity: 0.75
+                                    font.family: root.fontFamily
+                                    font.pixelSize: Style.font.bodySmall
+                                    anchors.left: appDot.right
+                                    anchors.leftMargin: Style.space(8)
+                                    anchors.right: appTime.left
+                                    anchors.rightMargin: Style.space(8)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    elide: Text.ElideRight
+                                }
+
+                                Text {
+                                    id: appTime
+                                    text: Model.fmt(modelData.ms)
+                                    color: root.foreground
+                                    opacity: 0.45
+                                    font.family: root.fontFamily
+                                    font.pixelSize: Style.font.caption
+                                    anchors.right: parent.right
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+                            }
                         }
                     }
                 }

@@ -957,6 +957,7 @@ Panel {
                                         recordedMs: root.daySpans ? root.daySpans.recordedMs : 0
                                         partial: root.daySpans ? root.daySpans.partial : false
                                         showMore: root.expanded
+                                        listMaxHeight: root.legendMaxHeight
                                         foreground: root.contentForeground
                                         fontFamily: root.contentFontFamily
                                         tipBackground: root.bar ? root.bar.background : Color.background
