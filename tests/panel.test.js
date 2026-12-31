@@ -921,6 +921,19 @@ test("heatmap scroll survives data updates", () => {
   assert.match(heatmap, /onCurrentMonthChanged: restorePosition\(\)/)
 })
 
+test("widget and panel fall back to the bridge service for third-party bars", () => {
+  assert.match(bar, /import "bridge" as ScreenTimeBridge/)
+  assert.match(panel, /import "bridge" as ScreenTimeBridge/)
+  assert.match(
+    bar,
+    /bar && bar\.shell \? bar\.shell\.serviceFor\("agx\.screen-time"\) : null\) \|\| ScreenTimeBridge\.Bridge\.service/,
+  )
+  assert.match(
+    panel,
+    /bar && bar\.shell \? bar\.shell\.serviceFor\("agx\.screen-time"\) : null\) \|\| ScreenTimeBridge\.Bridge\.service/,
+  )
+})
+
 test("retro cards split by measured heights with a deferred pass", () => {
   const drawer = qml("YearDrawer.qml")
   // Greedy shortest-column masonry, not estimated line scores.

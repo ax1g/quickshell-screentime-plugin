@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import "../js/Model.js" as Model
 import "../js/State.js" as State
+import "bridge" as ScreenTimeBridge
 
 // Functions and handlers cross-reference sibling ids; muted for the linter.
 // qmllint disable unqualified
@@ -933,6 +934,12 @@ Item {
     }
 
     Component.onCompleted: {
+        ScreenTimeBridge.Bridge.service = root;
         ensureDirProc.running = true;
+    }
+
+    Component.onDestruction: {
+        if (ScreenTimeBridge.Bridge.service === root)
+            ScreenTimeBridge.Bridge.service = null;
     }
 }

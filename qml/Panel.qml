@@ -4,6 +4,7 @@ import qs.Ui
 import "../js/Model.js" as Model
 
 import "components"
+import "bridge" as ScreenTimeBridge
 
 // Popup for the bar widget: day total, per-app breakdown, insights.
 // Read-only mirror of the Service's live state.
@@ -16,7 +17,9 @@ Panel {
     readonly property var barIdentity: hostWidget || root
 
     // Panel switching identifies us by the bar widget, not the panel.
-    readonly property var service: bar && bar.shell ? bar.shell.serviceFor("agx.screen-time") : null
+    // Host path is primary; bridge fallback covers third-party bars where
+    // bar.shell.serviceFor() is intentionally unavailable.
+    readonly property var service: (bar && bar.shell ? bar.shell.serviceFor("agx.screen-time") : null) || ScreenTimeBridge.Bridge.service
     readonly property bool serviceReady: service && service.ready === true
     readonly property var today: service ? service.today : null
     readonly property var days: service ? service.days : {}

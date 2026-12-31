@@ -40,6 +40,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- The bar widget and panel work under third-party bars.
 - The screen-time popup opens correctly on current Omarchy shells.
 - Switching workspaces on multi-monitor setups no longer freezes the shell for a moment.
 - Daily timeline sessions now keep recording through long focus periods

@@ -3,13 +3,16 @@ import Quickshell.Io
 import qs.Ui
 import qs.Commons
 import "../js/Model.js" as Model
+import "bridge" as ScreenTimeBridge
 
 // Bar button: today's total; hosts the panel. Tracking lives in Service.
 BarWidget {
     id: root
     moduleName: "agx.screen-time"
 
-    readonly property var service: bar && bar.shell ? bar.shell.serviceFor("agx.screen-time") : null
+    // Host path is primary; bridge fallback covers third-party bars where
+    // bar.shell.serviceFor() is intentionally unavailable.
+    readonly property var service: (bar && bar.shell ? bar.shell.serviceFor("agx.screen-time") : null) || ScreenTimeBridge.Bridge.service
     readonly property string label: service ? service.barLabel : ""
     readonly property bool hasActivity: service ? service.hasActivity : false
 

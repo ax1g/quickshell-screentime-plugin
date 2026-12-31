@@ -283,3 +283,13 @@ test("untracked gaps journal themselves for later review", () => {
   assert.match(service, /journalGap\("screensaver"/)
   assert.match(service, /journalGap\("untracked-focus"/)
 })
+
+test("publishes the service to the bridge for third-party bars", () => {
+  assert.match(service, /import "bridge" as ScreenTimeBridge/)
+  assert.match(service, /ScreenTimeBridge\.Bridge\.service = root/)
+  assert.match(service, /Component\.onDestruction/)
+  assert.match(
+    service,
+    /if \(ScreenTimeBridge\.Bridge\.service === root\)\s+ScreenTimeBridge\.Bridge\.service = null/,
+  )
+})
