@@ -2,7 +2,7 @@ import QtQuick
 import qs.Commons
 import "../../js/Model.js" as Model
 
-// Day total + eye timeline toggle + SHOW MORE/LESS toggle + config gear.
+// Day total + day-view toggle + SHOW MORE/LESS toggle + config gear.
 
 Item {
     id: heroHeader
@@ -153,7 +153,7 @@ Item {
     Text {
         id: dayToggle
         visible: !heroHeader.hideTimeline
-        text: heroHeader.dayView === "timeline" ? "\uf070" : "\uf06e"
+        text: heroHeader.dayView === "timeline" ? "\uf200" : "\uf201"
         color: dayToggleMouse.containsMouse || heroHeader.dayView === "timeline" ? heroHeader.foreground : Qt.darker(heroHeader.foreground, 1.4)
         font.family: heroHeader.fontFamily
         font.pixelSize: Style.font.caption
@@ -172,7 +172,7 @@ Item {
         onClicked: heroHeader.dayViewToggled()
 
         // Parented to the toggle's own hit area so the tip centers
-        // above the eye, like the gear's.
+        // above the toggle, like the gear's.
         ScreenTip {
             foreground: heroHeader.foreground
             fontFamily: heroHeader.fontFamily

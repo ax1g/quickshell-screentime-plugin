@@ -817,7 +817,7 @@ test("day view swaps the donut page and the timeline page", () => {
   assert.match(hero, /id: dayToggle/)
   assert.match(
     hero,
-    /text: heroHeader\.dayView === "timeline" \? "\\uf070" : "\\uf06e"/,
+    /text: heroHeader\.dayView === "timeline" \? "\\uf200" : "\\uf201"/,
   )
   assert.match(hero, /anchors\.right: configGear\.left/)
   assert.match(hero, /anchors\.verticalCenter: configGear\.verticalCenter/)
