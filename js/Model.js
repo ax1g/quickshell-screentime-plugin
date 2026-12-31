@@ -1927,19 +1927,29 @@ function daySpanView(
 }
 
 // Experimental hourly rhythm over a day's spans: { hours, maxMs,
-// totalMs, peakHour }. Every recorded millisecond lands in its local
-// hour; spans crossing hour boundaries split proportionally, so the 24
-// bars account for exactly the recorded time like the strip does.
+// totalMs, peakHour, longestBlock }. Every recorded millisecond lands in
+// its local hour; spans crossing hour boundaries split proportionally.
+// longestBlock is the longest continuous focused stretch (gaps <= 5 min).
 function dayHourlyView(day, accentHex) {
-  var empty = { hours: [], maxMs: 0, totalMs: 0, peakHour: -1 }
+  var empty = {
+    hours: [],
+    maxMs: 0,
+    totalMs: 0,
+    peakHour: -1,
+    longestBlock: null,
+  }
   var raw = spanList(day)
   var slots = []
   for (var h = 0; h < 24; h++) slots.push(0)
   var totalMs = 0
+  var spans = []
   for (var i = 0; i < raw.length; i++) {
     if (!isSpan(raw[i])) continue
-    var cursor = Number(raw[i].start)
-    var end = Number(raw[i].end)
+    var s = Number(raw[i].start)
+    var e = Number(raw[i].end)
+    if (e > s) spans.push({ start: s, end: e })
+    var cursor = s
+    var end = e
     var guard = 0
     while (cursor < end && guard < 48) {
       var d = new Date(cursor)
@@ -1968,7 +1978,41 @@ function dayHourlyView(day, accentHex) {
     }
     hours.push({ hour: k, ms: slots[k], color: accentHex })
   }
-  return { hours: hours, maxMs: maxMs, totalMs: totalMs, peakHour: peakHour }
+
+  // Longest continuous focused block (merge spans separated by <= 5 min).
+  spans.sort(function (a, b) {
+    return a.start - b.start
+  })
+  var longest = null
+  var curStart = 0
+  var curEnd = 0
+  for (var j = 0; j < spans.length; j++) {
+    var sp = spans[j]
+    if (j === 0) {
+      curStart = sp.start
+      curEnd = sp.end
+    } else if (sp.start <= curEnd + 5 * 60000) {
+      if (sp.end > curEnd) curEnd = sp.end
+    } else {
+      if (!longest || curEnd - curStart > longest.ms)
+        longest = { start: curStart, end: curEnd, ms: curEnd - curStart }
+      curStart = sp.start
+      curEnd = sp.end
+    }
+  }
+  if (spans.length > 0 && (!longest || curEnd - curStart > longest.ms))
+    longest = { start: curStart, end: curEnd, ms: curEnd - curStart }
+  if (longest) {
+    longest.label = fmtClock(longest.start) + "–" + fmtClock(longest.end)
+  }
+
+  return {
+    hours: hours,
+    maxMs: maxMs,
+    totalMs: totalMs,
+    peakHour: peakHour,
+    longestBlock: longest,
+  }
 }
 
 // Local "HH:MM" for an epoch timestamp; "" when unparseable.

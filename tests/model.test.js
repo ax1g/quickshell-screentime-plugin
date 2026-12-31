@@ -2530,6 +2530,7 @@ test("dayHourlyView stays empty without spans", () => {
     maxMs: 0,
     totalMs: 0,
     peakHour: -1,
+    longestBlock: null,
   })
   assert.deepEqual(
     Model.dayHourlyView({ total: 5, apps: {} }, "#e45b93").hours,

@@ -1122,6 +1122,7 @@ Panel {
                                         hours: root.dayHours ? root.dayHours.hours : []
                                         maxMs: root.dayHours ? root.dayHours.maxMs : 0
                                         peakHour: root.dayHours ? root.dayHours.peakHour : -1
+                                        longestBlock: root.dayHours ? root.dayHours.longestBlock : null
                                         accent: Color.accent
                                         foreground: root.contentForeground
                                         fontFamily: root.contentFontFamily

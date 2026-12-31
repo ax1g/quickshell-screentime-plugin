@@ -16,6 +16,7 @@ Column {
     required property var hours
     required property double maxMs
     required property int peakHour
+    property var longestBlock: null
     required property color accent
     required property color foreground
     required property string fontFamily
@@ -46,7 +47,13 @@ Column {
 
         Text {
             id: peakLabel
-            text: root.peakHour >= 0 ? "PEAK " + (root.peakHour < 10 ? "0" : "") + root.peakHour + ":00" : ""
+            text: {
+                if (root.longestBlock && root.longestBlock.label)
+                    return "LONGEST " + root.longestBlock.label;
+                if (root.peakHour >= 0)
+                    return "PEAK " + (root.peakHour < 10 ? "0" : "") + root.peakHour + ":00";
+                return "";
+            }
             color: root.foreground
             opacity: 0.6
             font.family: root.fontFamily
