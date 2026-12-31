@@ -483,10 +483,7 @@ test("alias removal needs two clicks on a left trash control", () => {
   assert.match(menu, /id: aliasEntry/)
   assert.match(menu, /property bool armed: false/)
   assert.match(menu, /text: aliasEntry\.armed \? "\?" : "\\uf1f8"/)
-  assert.match(
-    menu,
-    /color: root\.urgent\s*\n\s*opacity: aliasEntry\.armed \? 1\.0 : 0\.75/,
-  )
+  assert.match(menu, /opacity: aliasEntry\.armed \? 1\.0 : 0\.8/)
   assert.match(menu, /if \(aliasEntry\.armed\)/)
   assert.match(menu, /root\.aliasRemoved\(modelData\.from\)/)
 })

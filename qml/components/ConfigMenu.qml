@@ -1129,22 +1129,32 @@ Column {
                                 elide: Text.ElideRight
                             }
 
-                            Text {
+                            Rectangle {
                                 id: ignoredRemove
-                                text: "\uf1f8"
-                                color: root.urgent
-                                font.family: root.fontFamily
-                                font.pixelSize: Style.font.title
+                                width: Style.space(22)
+                                height: Style.space(22)
+                                radius: Style.space(5)
+                                color: Qt.rgba(root.urgent.r, root.urgent.g, root.urgent.b, 0.08)
+                                border.width: 1
+                                border.color: Qt.rgba(root.urgent.r, root.urgent.g, root.urgent.b, 0.2)
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
-                            }
 
-                            MouseArea {
-                                anchors.fill: ignoredRemove
-                                anchors.margins: -Style.space(6)
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.ignoredRemoved(modelData)
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "\uf1f8"
+                                    color: root.urgent
+                                    opacity: 0.85
+                                    font.family: root.fontFamily
+                                    font.pixelSize: Style.font.caption
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.ignoredRemoved(modelData)
+                                }
                             }
 
                             HintBadge {
@@ -1367,16 +1377,42 @@ Column {
                                 onTriggered: aliasEntry.armed = false
                             }
 
-                            Text {
+                            Rectangle {
                                 id: aliasRemove
-                                text: aliasEntry.armed ? "?" : "\uf1f8"
-                                color: root.urgent
-                                opacity: aliasEntry.armed ? 1.0 : 0.75
-                                font.family: root.fontFamily
-                                font.pixelSize: Style.fontPx(1.4)
-                                font.bold: true
+                                width: Style.space(22)
+                                height: Style.space(22)
+                                radius: Style.space(5)
+                                color: Qt.rgba(root.urgent.r, root.urgent.g, root.urgent.b, aliasEntry.armed ? 0.16 : 0.08)
+                                border.width: 1
+                                border.color: Qt.rgba(root.urgent.r, root.urgent.g, root.urgent.b, aliasEntry.armed ? 0.45 : 0.2)
                                 anchors.left: parent.left
                                 anchors.verticalCenter: parent.verticalCenter
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: aliasEntry.armed ? "?" : "\uf1f8"
+                                    color: root.urgent
+                                    opacity: aliasEntry.armed ? 1.0 : 0.8
+                                    font.family: root.fontFamily
+                                    font.pixelSize: aliasEntry.armed ? Style.font.bodySmall : Style.font.caption
+                                    font.bold: true
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        if (aliasEntry.armed) {
+                                            disarmTimer.stop();
+                                            aliasEntry.armed = false;
+                                            root.aliasRemoved(modelData.from);
+                                        } else {
+                                            aliasEntry.armed = true;
+                                            disarmTimer.restart();
+                                        }
+                                    }
+                                }
                             }
 
                             Text {
@@ -1391,23 +1427,6 @@ Column {
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
-                            }
-
-                            MouseArea {
-                                anchors.fill: aliasRemove
-                                anchors.margins: -Style.space(6)
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    if (aliasEntry.armed) {
-                                        disarmTimer.stop();
-                                        aliasEntry.armed = false;
-                                        root.aliasRemoved(modelData.from);
-                                    } else {
-                                        aliasEntry.armed = true;
-                                        disarmTimer.restart();
-                                    }
-                                }
                             }
 
                             HintBadge {

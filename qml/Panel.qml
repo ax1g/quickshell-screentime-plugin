@@ -162,6 +162,55 @@ Panel {
             root.writeSetting("categoryColors", next);
         }
     }
+    function renameCategory(fromName, toName, color) {
+        var from = String(fromName || "").trim();
+        var to = String(toName || "").trim();
+        if (!from || !to)
+            return;
+        if (from.toLowerCase() !== to.toLowerCase()) {
+            var isDefaultFrom = false;
+            var isDefaultTo = false;
+            for (var i = 0; i < Model.DEFAULT_APP_CATEGORIES.length; i++) {
+                if (Model.DEFAULT_APP_CATEGORIES[i].toLowerCase() === from.toLowerCase())
+                    isDefaultFrom = true;
+                if (Model.DEFAULT_APP_CATEGORIES[i].toLowerCase() === to.toLowerCase())
+                    isDefaultTo = true;
+            }
+            if (isDefaultFrom)
+                root.writeSetting("hiddenCategories", Model.hiddenCategoriesWith(root.hiddenCategories, from));
+            else
+                root.writeSetting("customCategories", Model.customCategoriesWithout(root.customCategories, from));
+            if (isDefaultTo)
+                root.writeSetting("hiddenCategories", Model.hiddenCategoriesWithout(root.hiddenCategories, to));
+            else
+                root.writeSetting("customCategories", Model.customCategoriesWith(root.customCategories, to));
+
+            var colors = Object.assign({}, root.categoryColors || {});
+            var moved = colors[from];
+            delete colors[from];
+            if (moved && !colors[to])
+                colors[to] = moved;
+            root.writeSetting("categoryColors", colors);
+
+            var ov = Object.assign({}, root.categoryOverrides || {});
+            var changed = false;
+            for (var k in ov) {
+                if (Object.prototype.hasOwnProperty.call(ov, k) && String(ov[k]).toLowerCase() === from.toLowerCase()) {
+                    ov[k] = to;
+                    changed = true;
+                }
+            }
+            if (changed)
+                root.writeSetting("categoryOverrides", ov);
+        }
+        var c = Model.normalizeHex(color);
+        if (to && c) {
+            var colors2 = Object.assign({}, root.categoryColors || {});
+            colors2[to] = c;
+            root.writeSetting("categoryColors", colors2);
+        }
+    }
+
     function removeCustomCategory(name) {
         var trimmed = String(name || "").trim();
         if (!trimmed)
@@ -181,6 +230,17 @@ Panel {
         var next = Object.assign({}, root.categoryColors || {});
         delete next[trimmed];
         root.writeSetting("categoryColors", next);
+        // Unbind apps assigned to the removed category.
+        var ov = Object.assign({}, root.categoryOverrides || {});
+        var changed = false;
+        for (var k in ov) {
+            if (Object.prototype.hasOwnProperty.call(ov, k) && String(ov[k]).toLowerCase() === trimmed.toLowerCase()) {
+                delete ov[k];
+                changed = true;
+            }
+        }
+        if (changed)
+            root.writeSetting("categoryOverrides", ov);
     }
     function addCategoryOverride(app, category) {
         root.writeSetting("categoryOverrides", Model.categoryOverridesWith(root.categoryOverrides, app, category));
@@ -1036,6 +1096,9 @@ Panel {
                                         }
                                         onCustomCategoryRemoved: function (name) {
                                             root.removeCustomCategory(name);
+                                        }
+                                        onCategoryRenamed: function (fromName, toName, color) {
+                                            root.renameCategory(fromName, toName, color);
                                         }
                                         onCategoryOverrideAdded: function (app, category) {
                                             root.addCategoryOverride(app, category);

@@ -27,9 +27,11 @@ Column {
     property var categoryOverrideEntries: []
     property var categoryNames: []
     property bool showEditor: false
+    property string editingCategory: ""
 
     signal customCategoryAdded(string name, string color)
     signal customCategoryRemoved(string name)
+    signal categoryRenamed(string fromName, string toName, string color)
     signal categoryOverrideAdded(string app, string category)
     signal categoryOverrideRemoved(string app)
 
@@ -397,7 +399,7 @@ Column {
                     Text {
                         id: addCatText
                         anchors.centerIn: parent
-                        text: "ADD"
+                        text: root.editingCategory !== "" ? "SAVE" : "ADD"
                         color: root.foreground
                         opacity: 0.75
                         font.family: root.fontFamily
@@ -410,49 +412,115 @@ Column {
                         onClicked: {
                             var v = catInput.text.trim();
                             var c = catColorInput.text.trim();
-                            if (v !== "") {
+                            if (v === "")
+                                return;
+                            if (root.editingCategory !== "") {
+                                root.categoryRenamed(root.editingCategory, v, c);
+                                root.editingCategory = "";
+                            } else {
                                 root.customCategoryAdded(v, c);
-                                catInput.text = "";
-                                catColorInput.text = "";
                             }
+                            catInput.text = "";
+                            catColorInput.text = "";
+                            catInput.focus = false;
                         }
                     }
                 }
             }
 
             Repeater {
-                model: root.customCategories
+                model: root.categoryNames
                 Item {
+                    id: catRow
                     required property var modelData
                     width: parent.width
-                    height: Math.max(customCatName.implicitHeight, removeCat.implicitHeight)
-                    Text {
-                        id: removeCat
-                        text: "\uf1f8"
-                        color: root.foreground
-                        opacity: 0.6
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.fontPx(1.4)
-                        font.bold: true
+                    height: Math.max(customCatName.implicitHeight, editCatBtn.height)
+
+                    Row {
+                        id: catActions
+                        spacing: Style.space(6)
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
+
+                        Rectangle {
+                            id: editCatBtn
+                            width: Style.space(22)
+                            height: Style.space(22)
+                            radius: Style.space(5)
+                            color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, root.editingCategory === String(catRow.modelData) ? 0.14 : 0.06)
+                            border.width: 1
+                            border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.14)
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "\uf040"
+                                color: root.foreground
+                                opacity: 0.75
+                                font.family: root.fontFamily
+                                font.pixelSize: Style.font.caption
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    var name = String(catRow.modelData);
+                                    if (root.editingCategory === name) {
+                                        root.editingCategory = "";
+                                        catInput.text = "";
+                                        catColorInput.text = "";
+                                    } else {
+                                        root.editingCategory = name;
+                                        catInput.text = name;
+                                        catInput.forceActiveFocus();
+                                    }
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            id: removeCatBtn
+                            width: Style.space(22)
+                            height: Style.space(22)
+                            radius: Style.space(5)
+                            color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.06)
+                            border.width: 1
+                            border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.14)
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "\uf1f8"
+                                color: root.foreground
+                                opacity: 0.7
+                                font.family: root.fontFamily
+                                font.pixelSize: Style.font.caption
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    if (root.editingCategory === String(catRow.modelData))
+                                        root.editingCategory = "";
+                                    root.customCategoryRemoved(String(catRow.modelData));
+                                }
+                            }
+                        }
                     }
+
                     Text {
                         id: customCatName
-                        text: String(modelData)
+                        text: String(catRow.modelData)
                         color: root.foreground
-                        opacity: 0.75
+                        opacity: 0.8
                         font.family: root.fontFamily
                         font.pixelSize: Style.font.bodySmall
-                        anchors.left: removeCat.right
+                        anchors.left: catActions.right
                         anchors.leftMargin: Style.space(8)
                         anchors.verticalCenter: parent.verticalCenter
-                    }
-                    MouseArea {
-                        anchors.fill: removeCat
-                        anchors.margins: -Style.space(6)
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.customCategoryRemoved(String(modelData))
+                        elide: Text.ElideRight
                     }
                 }
             }
@@ -625,38 +693,49 @@ Column {
             Repeater {
                 model: root.categoryOverrideEntries
                 Item {
+                    id: overrideRow
                     required property var modelData
                     width: parent.width
-                    height: Math.max(overrideName.implicitHeight, removeOverride.implicitHeight)
-                    Text {
-                        id: removeOverride
-                        text: "\uf1f8"
-                        color: root.foreground
-                        opacity: 0.6
-                        font.family: root.fontFamily
-                        font.pixelSize: Style.fontPx(1.4)
-                        font.bold: true
+                    height: Math.max(overrideName.implicitHeight, removeOverrideBtn.height)
+                    Rectangle {
+                        id: removeOverrideBtn
+                        width: Style.space(22)
+                        height: Style.space(22)
+                        radius: Style.space(5)
+                        color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.06)
+                        border.width: 1
+                        border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.14)
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "\uf1f8"
+                            color: root.foreground
+                            opacity: 0.7
+                            font.family: root.fontFamily
+                            font.pixelSize: Style.font.caption
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.categoryOverrideRemoved(overrideRow.modelData.app)
+                        }
                     }
                     Text {
                         id: overrideName
-                        text: modelData.app + " → " + modelData.category
+                        text: overrideRow.modelData.app + " → " + overrideRow.modelData.category
                         color: root.foreground
                         opacity: 0.75
                         font.family: root.fontFamily
                         font.pixelSize: Style.font.bodySmall
-                        anchors.left: removeOverride.right
+                        anchors.left: removeOverrideBtn.right
                         anchors.leftMargin: Style.space(8)
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
-                    }
-                    MouseArea {
-                        anchors.fill: removeOverride
-                        anchors.margins: -Style.space(6)
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.categoryOverrideRemoved(modelData.app)
                     }
                 }
             }
