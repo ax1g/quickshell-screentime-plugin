@@ -313,6 +313,19 @@ Column {
                 }
             }
         }
+
+        // Thin scrollbar indicator on the right edge.
+        Rectangle {
+            property real ratio: categoryScroll.contentHeight > 0 ? categoryScroll.height / categoryScroll.contentHeight : 0
+            visible: categoryScroll.contentHeight > categoryScroll.height
+            width: 2
+            height: Math.max(Style.space(16), categoryScroll.height * ratio)
+            radius: width / 2
+            color: root.foreground
+            opacity: 0.25
+            anchors.right: categoryScroll.right
+            y: categoryScroll.y + (categoryScroll.height - height) * (categoryScroll.contentHeight > categoryScroll.height ? categoryScroll.contentY / (categoryScroll.contentHeight - categoryScroll.height) : 0)
+        }
     }
 
     // Span-less days (older history, empty days) keep totals only.
