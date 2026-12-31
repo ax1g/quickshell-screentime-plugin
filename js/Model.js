@@ -1268,11 +1268,11 @@ var BROWSER_CATEGORY_KEYS = {
 var CATEGORY_MATCHERS = [
   {
     category: "Gaming",
-    re: /steam|lutris|heroic|minetest|minecraft|prismlauncher|multimc|pollymc|bottles|retroarch|dolphin[-_]emu|pcsx2|rpcs3|yuzu|ryujinx|suyu|\bitch\b|playonlinux|gzdoom|openmw|\bosu\b|epic|\bgog\b|roblox|chess|lichess/,
+    re: /steam|lutris|heroic|cartridges|minetest|minecraft|prismlauncher|multimc|pollymc|bottles|retroarch|dolphin[-_]emu|pcsx2|rpcs3|yuzu|ryujinx|suyu|\bitch\b|playonlinux|gzdoom|openmw|\bosu\b|epic|\bgog\b|roblox|chess|lichess/,
   },
   {
     category: "Entertainment",
-    re: /spotify|feishin|tauon|nuclear|lollypop|rhythmbox|elisa|celluloid|totem|\bvlc\b|\bmpv\b|kodi|jellyfin|plex|stremio|freetube|netflix|hulu|disney|popcorntime|ncmpcpp|\bcmus\b|\bmoc\b|mocp|ytkew|parabolic|\bclapper\b|\bshowtime\b|\beog\b|loupe|eom|ristretto|youtube|youtu\.be|twitch|vimeo|dailymotion|hbo|\bmax\b|primevideo|tv\.apple|crunchyroll|peacock|paramount|soundcloud|bandcamp|deezer|tidal|pandora|audible|imdb|rottentomatoes|letterboxd|myanimelist|theverge|arstechnica|techcrunch/,
+    re: /spotify|feishin|tauon|nuclear|lollypop|rhythmbox|elisa|amberol|shortwave|podcasts|high-tide|cider|celluloid|totem|\bvlc\b|\bmpv\b|kodi|jellyfin|plex|stremio|freetube|netflix|hulu|disney|popcorntime|ncmpcpp|\bcmus\b|\bmoc\b|mocp|ytkew|parabolic|\bclapper\b|\bshowtime\b|\beog\b|loupe|eom|ristretto|youtube|youtu\.be|twitch|vimeo|dailymotion|hbo|\bmax\b|primevideo|tv\.apple|crunchyroll|peacock|paramount|soundcloud|bandcamp|deezer|tidal|pandora|audible|imdb|rottentomatoes|letterboxd|myanimelist|theverge|arstechnica|techcrunch/,
   },
   {
     category: "Social",
@@ -1280,7 +1280,7 @@ var CATEGORY_MATCHERS = [
   },
   {
     category: "Communication",
-    re: /discord|vesktop|slack|telegram|whatsapp|messenger|\bsignal\b|teams|thunderbird|evolution|geary|mailspring|outlook|protonmail|tutanota|\bemail\b|gmail|\bzoom\b|jitsi|\bmeet\b|element|nheko|cinny|hexchat|pidgin|weechat|irssi|senpai|webex|skype|fastmail/,
+    re: /discord|vesktop|slack|telegram|whatsapp|messenger|\bsignal\b|teams|thunderbird|evolution|geary|mailspring|outlook|protonmail|tutanota|\bemail\b|gmail|\bzoom\b|jitsi|\bmeet\b|element|nheko|cinny|hexchat|pidgin|weechat|irssi|senpai|webex|skype|fastmail|\bzulip\b|beeper|ferdium|rambox|caprine|simplex/,
   },
   {
     category: "Creative",
@@ -1292,11 +1292,11 @@ var CATEGORY_MATCHERS = [
   },
   {
     category: "Development",
-    re: /vscode|vscodium|codium|cursor|windsurf|code-oss|code-insiders|neovim|\bnvim\b|\bvim\b|emacs|helix|\bcode\b|jetbrains|\bidea\b|pycharm|webstorm|clion|phpstorm|rustrover|goland|rider|android-studio|docker|podman|postman|insomnia|gitkraken|lazygit|\bgit\b|\bopencode\b|aider|kubectl|scc|tokei|meld|dbeaver|pgadmin|sqlitebrowser|wireshark|github|gitlab|bitbucket|stackoverflow|stackexchange|linear|atlassian|jira|confluence|vercel|netlify|npmjs|\bnpm\b|cloudflare|cloud\.google|aws|azure|digitalocean|heroku|codepen|codesandbox|stackblitz|replit|readthedocs|pypi|hashnode|superuser|serverfault|askubuntu|gitbook|kubernetes|terraform|grafana|datadog|sentry|tailwind|bootstrap|react|vuejs|angular|svelte|nextjs|nuxt|django|flask|fastapi|python|crates|sourcegraph|stripe|twilio|openai|anthropic|huggingface|hackernews|ycombinator|lobsters|lobste\.rs|producthunt|indiehackers|crunchbase/,
+    re: /vscode|vscodium|codium|cursor|windsurf|code-oss|code-insiders|neovim|\bnvim\b|\bvim\b|emacs|helix|\bzed\b|sublime|lapce|lite-xl|pulsar|gnome-builder|\bcode\b|jetbrains|\bidea\b|pycharm|webstorm|clion|phpstorm|rustrover|goland|rider|android-studio|docker|podman|postman|insomnia|bruno|hoppscotch|gitkraken|lazygit|\bgit\b|\bopencode\b|aider|kubectl|scc|tokei|meld|dbeaver|pgadmin|sqlitebrowser|beekeeper-studio|mongodb-compass|redisinsight|wireshark|github|gitlab|bitbucket|stackoverflow|stackexchange|linear|atlassian|jira|confluence|vercel|netlify|npmjs|\bnpm\b|cloudflare|cloud\.google|aws|azure|digitalocean|heroku|codepen|codesandbox|stackblitz|replit|readthedocs|pypi|hashnode|superuser|serverfault|askubuntu|gitbook|kubernetes|terraform|grafana|datadog|sentry|tailwind|bootstrap|react|vuejs|angular|svelte|nextjs|nuxt|django|flask|fastapi|python|crates|sourcegraph|stripe|twilio|openai|anthropic|huggingface|hackernews|ycombinator|lobsters|lobste\.rs|producthunt|indiehackers|crunchbase/,
   },
   {
     category: "Productivity",
-    re: /libreoffice|soffice|\bwriter\b|\bcalc\b|calculator|\bimpress\b|notion|obsidian|todoist|logseq|anytype|typora|joplin|standardnotes|evernote|onenote|\bexcel\b|\bword\b|powerpoint|onlyoffice|calligra|endeavour|planner|errands|superproductivity|gedit|\bkate\b|mousepad|leafpad|gnome-text-editor|docs\.google|drive\.google|calendar\.google|\bchatgpt\b|\bclaude\b|gemini|deepseek|perplexity|\bgrok\b|copilot|trello|asana|monday|clickup|miro|airtable|dropbox|keep\.google|indeed|glassdoor|wellfound|ai\.meta/,
+    re: /libreoffice|soffice|\bwriter\b|\bcalc\b|calculator|\bimpress\b|notion|obsidian|todoist|logseq|anytype|typora|joplin|standardnotes|evernote|onenote|\bexcel\b|\bword\b|powerpoint|onlyoffice|calligra|endeavour|planner|errands|superproductivity|ticktick|planify|gedit|\bkate\b|mousepad|leafpad|gnome-text-editor|docs\.google|drive\.google|calendar\.google|\bchatgpt\b|\bclaude\b|gemini|deepseek|perplexity|\bgrok\b|copilot|trello|asana|monday|clickup|miro|airtable|dropbox|keep\.google|indeed|glassdoor|wellfound|ai\.meta/,
   },
   {
     category: "System & Utilities",
