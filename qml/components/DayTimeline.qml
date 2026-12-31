@@ -194,7 +194,7 @@ Column {
 
     Item {
         width: parent.width
-        height: Math.max(categoriesTitleCol.implicitHeight, addCatBtn.implicitHeight)
+        height: Math.max(categoriesTitleCol.implicitHeight, categoryToggleBtn.implicitHeight)
 
         Column {
             id: categoriesTitleCol
@@ -222,7 +222,7 @@ Column {
         }
 
         Rectangle {
-            id: addCatBtn
+            id: categoryToggleBtn
             width: Style.space(28)
             height: Style.space(28)
             radius: Style.space(6)
