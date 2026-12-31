@@ -5,9 +5,9 @@
 # Screen Time
 
 Know where your time goes. A lightweight service tracks focused time per app,
-shows today's total in the bar, and breaks your history into a donut chart, a
-52-week trend, and a yearly overview — terminal-aware, keyboard-first, fully
-local.
+shows today's total in the bar, and breaks your history into a day timeline,
+a donut chart, a 52-week trend, and a yearly overview — terminal-aware,
+keyboard-first, fully local.
 
 ## Features
 
@@ -25,15 +25,24 @@ local.
   gets timed like any other app. It's focused time, so an evening of being
   AFK in a lobby won't inflate your hours the way Steam's counter does.
 - Donut chart: six biggest apps + "Other", day total in the centre. Hover a
-  slice or legend row to spotlight that app; Show More expands the full
+  slice or legend row to spotlight that app and see its share of the day;
+  the legend carries the exact durations. Show More expands the full
   scrollable list.
+- Day timeline: the eye beside the settings gear flips from the donut to a
+  00:00–24:00 timeline of your day — every focus span sits at its real
+  clock time, colored by one of ten categories, with exact times on hover
+  and collapsible per-site rows. An hourly rhythm chart shows 24 bars with
+  your peak hour called out, and SHOW MORE expands every category. Days
+  recorded before timeline details existed say so plainly instead of
+  inventing timestamps.
 - 52-week trend: paginated Mon–Sun pages with date-range headers
   (`Aug 31 – Sep 6, 2026 · W36`); click any day to inspect it, click again
   for today. Header total flips between time and share of the week's
   168 hours.
-- Yearly overview: per-month bars across every recorded year, plus a
-  Wrapped-style retro — day counts, longest streak and break, top months,
-  busiest Mon–Sun week, weekday rhythm, peak day.
+- Yearly overview: flip between per-month bars and a GitHub-style activity
+  heatmap across every recorded year, plus a Wrapped-style retro — day
+  counts, longest streak and break, top months, busiest Mon–Sun week,
+  weekday rhythm, peak day.
 - Usage patterns: top app, vs yesterday, and busiest day of the week you're
   looking at. Insight and retro colours follow your theme.
 - Configurable: the gear next to SHOW MORE opens sectioned prefs that
