@@ -2390,7 +2390,18 @@ test("daySpanView sizes spans to the session, not midnight", () => {
     axis: [],
     sessionStart: 0,
     sessionEnd: 0,
+    recordedMs: 0,
+    partial: false,
   })
+  // A legacy day with totals but no spans is partial, never fabricated.
+  const legacy = Model.daySpanView(
+    { total: 3600000, apps: { zen: 3600000 } },
+    "2026-09-21",
+    "#e45b93",
+  )
+  assert.equal(legacy.recordedMs, 0)
+  assert.equal(legacy.partial, true)
+  assert.equal(legacy.segments.length, 0)
   assert.deepEqual(
     Model.daySpanView({ total: 1, apps: {} }, "junk", "#e45b93").segments,
     [],
@@ -2416,6 +2427,31 @@ test("daySpanView segments and categories sum to the recorded spans", () => {
   assert.equal(segMs, 68000)
   const catMs = view.categories.reduce((a, c) => a + c.ms, 0)
   assert.equal(catMs, segMs)
+})
+
+test("daySpanView flags partial coverage when spans miss most of the day", () => {
+  const t0 = new Date(2026, 8, 21, 20, 31, 0).getTime()
+  const view = Model.daySpanView(
+    {
+      total: 15600000,
+      apps: { opencode: 15600000 },
+      spans: [{ app: "opencode", start: t0, end: t0 + 81000 }],
+    },
+    "2026-09-21",
+    "#e45b93",
+  )
+  assert.equal(view.recordedMs, 81000)
+  assert.equal(view.partial, true)
+  const complete = Model.daySpanView(
+    {
+      total: 81000,
+      apps: { opencode: 81000 },
+      spans: [{ app: "opencode", start: t0, end: t0 + 81000 }],
+    },
+    "2026-09-21",
+    "#e45b93",
+  )
+  assert.equal(complete.partial, false)
 })
 
 test("dayHourlyView buckets every recorded millisecond by local hour", () => {

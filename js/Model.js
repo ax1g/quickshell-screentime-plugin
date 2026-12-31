@@ -1568,14 +1568,18 @@ function dayBounds(key) {
 // absolute placement; categories total the rendered time with stable
 // per-category colors for the legend, each carrying its per-app rows
 // (most-used first) for the collapsible legend; axis ticks the session
-// range.
+// range. recordedMs and partial expose gaps against the day's total so
+// legacy days with totals but no spans never look fully accounted for.
 function daySpanView(day, key, accentHex) {
+  var dayTotal = Number(day && day.total) || 0
   var empty = {
     segments: [],
     categories: [],
     axis: [],
     sessionStart: 0,
     sessionEnd: 0,
+    recordedMs: 0,
+    partial: dayTotal > 0,
   }
   var raw = spanList(day)
   var ordered = []
@@ -1597,6 +1601,10 @@ function daySpanView(day, key, accentHex) {
   }
   var kept = merged
   if (!kept.length) return empty
+  var recordedMs = 0
+  for (var m = 0; m < kept.length; m++)
+    recordedMs += kept[m].end - kept[m].start
+  var partial = dayTotal - recordedMs > 60000
   var sessionStart = kept[0].start
   var sessionEnd = kept[kept.length - 1].end
   var range = sessionEnd - sessionStart
@@ -1664,6 +1672,8 @@ function daySpanView(day, key, accentHex) {
     axis: axis,
     sessionStart: sessionStart,
     sessionEnd: sessionEnd,
+    recordedMs: recordedMs,
+    partial: partial,
   }
 }
 

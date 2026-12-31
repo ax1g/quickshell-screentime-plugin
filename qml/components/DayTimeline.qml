@@ -17,6 +17,8 @@ Column {
     required property var categories
     required property var axis
     required property double dayTotal
+    required property double recordedMs
+    required property bool partial
     required property color foreground
     required property string fontFamily
     required property color tipBackground
@@ -125,6 +127,19 @@ Column {
             font.family: root.fontFamily
             font.pixelSize: Style.font.caption
         }
+    }
+
+    // Older days carry totals but no timestamps. Say so plainly instead
+    // of letting a short recorded strip masquerade as the whole day.
+    Text {
+        visible: root.partial
+        width: parent.width
+        text: "Only " + Model.fmt(root.recordedMs) + " of " + Model.fmt(root.dayTotal) + " has timing details; earlier time has no timestamps"
+        color: root.foreground
+        opacity: 0.5
+        font.family: root.fontFamily
+        font.pixelSize: Style.font.caption
+        wrapMode: Text.WordWrap
     }
 
     // One collapsible row per category present in the spans,

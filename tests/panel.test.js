@@ -823,6 +823,17 @@ test("day view swaps the donut page and the timeline page", () => {
     /segments: root\.daySpans \? root\.daySpans\.segments : \[\]/,
   )
   assert.match(panel, /axis: root\.daySpans \? root\.daySpans\.axis : \[\]/)
+  // Days with totals but no spans say so instead of implying full coverage.
+  assert.match(
+    panel,
+    /recordedMs: root\.daySpans \? root\.daySpans\.recordedMs : 0/,
+  )
+  assert.match(
+    panel,
+    /partial: root\.daySpans \? root\.daySpans\.partial : false/,
+  )
+  assert.match(timeline, /required property bool partial/)
+  assert.match(timeline, /visible: root\.partial/)
   assert.match(
     panel,
     /writeSetting\("dayView", root\.dayView === "timeline" \? "apps" : "timeline"\)/,
@@ -838,7 +849,10 @@ test("day view swaps the donut page and the timeline page", () => {
   assert.match(panel, /Model\.dayHourlyView\(root\.activeDay, Color\.accent\)/)
   assert.match(panel, /HourlyChart \{/)
   assert.match(panel, /hours: root\.dayHours \? root\.dayHours\.hours : \[\]/)
-  assert.match(panel, /peakHour: root\.dayHours \? root\.dayHours\.peakHour : -1/)
+  assert.match(
+    panel,
+    /peakHour: root\.dayHours \? root\.dayHours\.peakHour : -1/,
+  )
   // Legend categories collapse to per-site rows, collapsed by default.
   assert.match(timeline, /property var expanded/)
   assert.match(timeline, /function toggleCategory/)

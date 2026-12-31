@@ -951,6 +951,8 @@ Panel {
                                         segments: root.daySpans ? root.daySpans.segments : []
                                         categories: root.daySpans ? root.daySpans.categories : []
                                         axis: root.daySpans ? root.daySpans.axis : []
+                                        recordedMs: root.daySpans ? root.daySpans.recordedMs : 0
+                                        partial: root.daySpans ? root.daySpans.partial : false
                                         foreground: root.contentForeground
                                         fontFamily: root.contentFontFamily
                                         tipBackground: root.bar ? root.bar.background : Color.background
