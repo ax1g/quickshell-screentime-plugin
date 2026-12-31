@@ -685,6 +685,80 @@ function aliasesWithout(value, from) {
   return serializeAliases(obj)
 }
 
+function categoryOverridePairs(value) {
+  var obj =
+    value && typeof value === "object" && !Array.isArray(value) ? value : {}
+  var out = []
+  for (var k in obj) {
+    if (
+      Object.prototype.hasOwnProperty.call(obj, k) &&
+      typeof obj[k] === "string"
+    )
+      out.push({ app: k, category: obj[k] })
+  }
+  out.sort(function (a, b) {
+    return a.app < b.app ? -1 : a.app > b.app ? 1 : 0
+  })
+  return out
+}
+function categoryOverridesWith(value, app, category) {
+  var base =
+    value && typeof value === "object" && !Array.isArray(value) ? value : {}
+  var obj = {}
+  for (var k in base) {
+    if (
+      Object.prototype.hasOwnProperty.call(base, k) &&
+      typeof base[k] === "string"
+    )
+      obj[k] = base[k]
+  }
+  var a = String(app || "")
+    .trim()
+    .toLowerCase()
+  var c = String(category || "").trim()
+  if (a && c && a !== "__proto__") obj[a] = c
+  return obj
+}
+function categoryOverridesWithout(value, app) {
+  var base =
+    value && typeof value === "object" && !Array.isArray(value) ? value : {}
+  var obj = {}
+  for (var k in base) {
+    if (
+      Object.prototype.hasOwnProperty.call(base, k) &&
+      typeof base[k] === "string"
+    )
+      obj[k] = base[k]
+  }
+  delete obj[
+    String(app || "")
+      .trim()
+      .toLowerCase()
+  ]
+  return obj
+}
+function customCategoriesWith(value, name) {
+  var list = sanitizeCustomCategories(value)
+  var n = String(name || "").trim()
+  if (!n) return list
+  var key = n.toLowerCase()
+  for (var i = 0; i < list.length; i++)
+    if (String(list[i]).toLowerCase() === key) return list
+  for (var d = 0; d < DEFAULT_APP_CATEGORIES.length; d++)
+    if (DEFAULT_APP_CATEGORIES[d].toLowerCase() === key) return list
+  list.push(n)
+  return sanitizeCustomCategories(list)
+}
+function customCategoriesWithout(value, name) {
+  var list = sanitizeCustomCategories(value)
+  var key = String(name || "")
+    .trim()
+    .toLowerCase()
+  var out = []
+  for (var i = 0; i < list.length; i++)
+    if (String(list[i]).toLowerCase() !== key) out.push(list[i])
+  return out
+}
 // Daily screen-time limit in whole hours; 0 (or unparseable) means off.
 // Stored under the historical dailyGoal keys so existing installs keep
 // their setting without migration.
@@ -1221,23 +1295,16 @@ function groupedApps(apps, maxSlices, minPct) {
 }
 
 // ---- App categories ------------------------------------------------------
-// Ten broad buckets describing what an app is used for, plus Other for
-// anything unclassified. Categories never judge: productivity stays a
-// separate, optional concern. Browsers keep one bucket (Web Browsing);
-// per-site splits wait for website tracking with proper permissions.
-var APP_CATEGORIES = [
+// Five broad default buckets. Users can create more and reassign apps.
+// Browsers keep one bucket (Web Browsing); per-site splits use site rules.
+var DEFAULT_APP_CATEGORIES = [
   "Development",
-  "Productivity",
-  "Communication",
-  "Education & Research",
-  "Creative",
   "Web Browsing",
-  "Social",
-  "Entertainment",
-  "Gaming",
+  "Social & Entertainment",
   "System & Utilities",
   "Other",
 ]
+var APP_CATEGORIES = DEFAULT_APP_CATEGORIES.slice()
 
 // Canonical browser keys keep one bucket via exact match; no per-site
 // split, so no window-title rules (and no adult-site defaults) exist.
@@ -1267,36 +1334,24 @@ var BROWSER_CATEGORY_KEYS = {
 // pattern tests the raw, canonical and display names.
 var CATEGORY_MATCHERS = [
   {
-    category: "Gaming",
+    category: "Social & Entertainment",
     re: /steam|lutris|heroic|cartridges|minetest|minecraft|prismlauncher|multimc|pollymc|bottles|retroarch|dolphin[-_]emu|pcsx2|rpcs3|yuzu|ryujinx|suyu|\bitch\b|playonlinux|gzdoom|openmw|\bosu\b|epic|\bgog\b|roblox|chess|lichess/,
   },
   {
-    category: "Entertainment",
+    category: "Social & Entertainment",
     re: /spotify|feishin|tauon|nuclear|lollypop|rhythmbox|elisa|amberol|shortwave|podcasts|high-tide|cider|celluloid|totem|\bvlc\b|\bmpv\b|kodi|jellyfin|plex|stremio|freetube|netflix|hulu|disney|popcorntime|ncmpcpp|\bcmus\b|\bmoc\b|mocp|ytkew|parabolic|\bclapper\b|\bshowtime\b|\beog\b|loupe|eom|ristretto|youtube|youtu\.be|twitch|vimeo|dailymotion|hbo|\bmax\b|primevideo|tv\.apple|crunchyroll|peacock|paramount|soundcloud|bandcamp|deezer|tidal|pandora|audible|imdb|rottentomatoes|letterboxd|myanimelist|theverge|arstechnica|techcrunch/,
   },
   {
-    category: "Social",
+    category: "Social & Entertainment",
     re: /reddit|instagram|facebook|tiktok|tumblr|pinterest|mastodon|misskey|lemmy|cawbird|whalebird|tootle|tokodon|twitter|pinafore|hyperspace|mammoth|icecubes|\belk\b|photon|linkedin|(?:^|[:/])x\.com|snapchat|bluesky|bsky/,
   },
   {
-    category: "Communication",
+    category: "Social & Entertainment",
     re: /discord|vesktop|slack|telegram|whatsapp|messenger|\bsignal\b|teams|thunderbird|evolution|geary|mailspring|outlook|protonmail|tutanota|\bemail\b|gmail|\bzoom\b|jitsi|\bmeet\b|element|nheko|cinny|hexchat|pidgin|weechat|irssi|senpai|webex|skype|fastmail|\bzulip\b|beeper|ferdium|rambox|caprine|simplex/,
-  },
-  {
-    category: "Creative",
-    re: /blender|\bgimp\b|figma|krita|inkscape|kdenlive|shotcut|olive|pitivi|obs-studio|audacity|ardour|lmms|musescore|darktable|rawtherapee|mypaint|pinta|flowblade|openshot|shotwell|gthumb|digikam|framer|canva|dribbble|behance|artstation|unsplash|pexels|webflow|midjourney/,
-  },
-  {
-    category: "Education & Research",
-    re: /\banki\b|zotero|calibre|evince|okular|atril|xournalpp|texstudio|texmaker|goldendict|stellarium|kstars|marble|kdeedu|wikipedia|developer\.mozilla|arxiv|\bedx\b|coursera|khanacademy|freecodecamp|udemy|dev\.to|substack|kaggle|exercism|leetcode|hackerrank|codeforces|overleaf|scholar|researchgate|jstor|pubmed|goodreads|duolingo|quizlet|wolfram|ted\.com|read\.amazon|kindle/,
   },
   {
     category: "Development",
     re: /vscode|vscodium|codium|cursor|windsurf|code-oss|code-insiders|neovim|\bnvim\b|\bvim\b|emacs|helix|\bzed\b|sublime|lapce|lite-xl|pulsar|gnome-builder|\bcode\b|jetbrains|\bidea\b|pycharm|webstorm|clion|phpstorm|rustrover|goland|rider|android-studio|docker|podman|postman|insomnia|bruno|hoppscotch|gitkraken|lazygit|\bgit\b|\bopencode\b|aider|kubectl|scc|tokei|meld|dbeaver|pgadmin|sqlitebrowser|beekeeper-studio|mongodb-compass|redisinsight|wireshark|github|gitlab|bitbucket|stackoverflow|stackexchange|linear|atlassian|jira|confluence|vercel|netlify|npmjs|\bnpm\b|cloudflare|cloud\.google|aws|azure|digitalocean|heroku|codepen|codesandbox|stackblitz|replit|readthedocs|pypi|hashnode|superuser|serverfault|askubuntu|gitbook|kubernetes|terraform|grafana|datadog|sentry|tailwind|bootstrap|react|vuejs|angular|svelte|nextjs|nuxt|django|flask|fastapi|python|crates|sourcegraph|stripe|twilio|openai|anthropic|huggingface|hackernews|ycombinator|lobsters|lobste\.rs|producthunt|indiehackers|crunchbase/,
-  },
-  {
-    category: "Productivity",
-    re: /libreoffice|soffice|\bwriter\b|\bcalc\b|calculator|\bimpress\b|notion|obsidian|todoist|logseq|anytype|typora|joplin|standardnotes|evernote|onenote|\bexcel\b|\bword\b|powerpoint|onlyoffice|calligra|endeavour|planner|errands|superproductivity|ticktick|planify|gedit|\bkate\b|mousepad|leafpad|gnome-text-editor|docs\.google|drive\.google|calendar\.google|\bchatgpt\b|\bclaude\b|gemini|deepseek|perplexity|\bgrok\b|copilot|trello|asana|monday|clickup|miro|airtable|dropbox|keep\.google|indeed|glassdoor|wellfound|ai\.meta/,
   },
   {
     category: "System & Utilities",
@@ -1304,22 +1359,104 @@ var CATEGORY_MATCHERS = [
   },
 ]
 
-// One stable bucket per app name. Browsers match canonically first so a
-// browser never falls through to a looser pattern; unclassified sites
-// stay Web Browsing (general browser activity), while anything else
-// unmatched lands in Other.
-function appCategory(app) {
+function sanitizeCustomCategories(value) {
+  var out = []
+  var seen = {}
+  var list = Array.isArray(value) ? value : []
+  for (var i = 0; i < list.length && out.length < 20; i++) {
+    var item = list[i]
+    var name =
+      typeof item === "string"
+        ? item.trim()
+        : item && typeof item === "object" && typeof item.name === "string"
+          ? item.name.trim()
+          : ""
+    if (!name) continue
+    var key = name.toLowerCase()
+    if (seen[key]) continue
+    // Don't duplicate defaults.
+    var dup = false
+    for (var d = 0; d < DEFAULT_APP_CATEGORIES.length; d++) {
+      if (DEFAULT_APP_CATEGORIES[d].toLowerCase() === key) {
+        dup = true
+        break
+      }
+    }
+    if (dup) continue
+    seen[key] = true
+    out.push(name)
+  }
+  return out
+}
+
+function sanitizeCategoryColors(value, categories) {
+  var out = {}
+  if (!value || typeof value !== "object" || Array.isArray(value)) return out
+  var names =
+    Array.isArray(categories) && categories.length > 0
+      ? categories
+      : DEFAULT_APP_CATEGORIES
+  var allowed = {}
+  for (var i = 0; i < names.length; i++) {
+    if (typeof names[i] === "string" && names[i])
+      allowed[names[i].toLowerCase()] = names[i]
+  }
+  for (var k in value) {
+    if (!Object.prototype.hasOwnProperty.call(k, value)) continue
+    var key = String(k).toLowerCase()
+    var name = allowed[key]
+    var color = normalizeHex(value[k])
+    if (name && color) out[name] = color
+  }
+  return out
+}
+
+function categoryNames(customCategories) {
+  var custom = sanitizeCustomCategories(customCategories)
+  return DEFAULT_APP_CATEGORIES.concat(custom)
+}
+
+function sanitizeCategoryOverrides(value, categories) {
+  var out = {}
+  if (!value || typeof value !== "object" || Array.isArray(value)) return out
+  var allowed = {}
+  var names = Array.isArray(categories) ? categories : DEFAULT_APP_CATEGORIES
+  for (var i = 0; i < names.length; i++) {
+    if (typeof names[i] === "string" && names[i]) allowed[names[i]] = true
+  }
+  var keys = Object.keys(value)
+  for (var k = 0; k < keys.length && Object.keys(out).length < 500; k++) {
+    var app = keys[k]
+    var cat = value[app]
+    if (typeof app !== "string" || !app) continue
+    if (typeof cat !== "string" || !allowed[cat]) continue
+    out[app] = cat
+  }
+  return out
+}
+
+// One stable bucket per app name. User overrides win, then browsers
+// match canonically, then built-in matchers. Unclassified sites stay
+// Web Browsing, everything else lands in Other.
+function appCategory(app, overrides) {
   if (!app) return "Other"
+  var ov = overrides && typeof overrides === "object" ? overrides : null
+  var raw = String(app)
+  var canon = String(canonicalApp(app))
+  if (ov) {
+    var pick = ov[raw] !== undefined ? ov[raw] : ov[canon]
+    if (typeof pick === "string" && pick) return pick
+  }
   var site = isSiteKey(app)
-  var canon = String(canonicalApp(app)).toLowerCase()
+  var canonLower = canon.toLowerCase()
   if (
     !site &&
-    Object.prototype.hasOwnProperty.call(BROWSER_CATEGORY_KEYS, canon)
+    Object.prototype.hasOwnProperty.call(BROWSER_CATEGORY_KEYS, canonLower)
   )
     return "Web Browsing"
   var names = [
-    String(app).toLowerCase(),
-    canon,
+    raw.toLowerCase(),
+    canonLower,
     String(displayName(app)).toLowerCase(),
   ]
   for (var m = 0; m < CATEGORY_MATCHERS.length; m++) {
@@ -1334,11 +1471,23 @@ function appCategory(app) {
 }
 
 // Deterministic color per category off the theme accent, so a category
-// keeps its color no matter which others share the day.
-function categoryColor(category, accentHex) {
-  var idx = APP_CATEGORIES.indexOf(category)
+// keeps its color no matter which others share the day. User-set colors win.
+function categoryColor(category, accentHex, categories, categoryColors) {
+  var custom =
+    categoryColors && typeof categoryColors === "object" ? categoryColors : null
+  if (
+    custom &&
+    typeof custom[category] === "string" &&
+    isHexColor(custom[category])
+  )
+    return normalizeHex(custom[category])
+  var names =
+    Array.isArray(categories) && categories.length > 0
+      ? categories
+      : DEFAULT_APP_CATEGORIES
+  var idx = names.indexOf(category)
   if (idx < 0) return accentHex
-  var colors = sliceColors(APP_CATEGORIES.length, accentHex)
+  var colors = sliceColors(names.length, accentHex)
   return colors[idx] || accentHex
 }
 
@@ -1582,7 +1731,17 @@ function dayAxis(bounds) {
 // (most-used first) for the collapsible legend. recordedMs and partial
 // expose gaps against the day's total so legacy days with totals but no
 // spans never look fully accounted for.
-function daySpanView(day, key, accentHex) {
+function daySpanView(
+  day,
+  key,
+  accentHex,
+  overrides,
+  customCategories,
+  categoryColors,
+) {
+  var catNames = categoryNames(customCategories)
+  var ov = sanitizeCategoryOverrides(overrides, catNames)
+  var catColors = sanitizeCategoryColors(categoryColors, catNames)
   var dayTotal = Number(day && day.total) || 0
   var bounds = dayBounds(key)
   var empty = {
@@ -1633,7 +1792,7 @@ function daySpanView(day, key, accentHex) {
   for (var k = 0; k < kept.length; k++) {
     var g = kept[k]
     var ms = g.end - g.start
-    var category = appCategory(g.app)
+    var category = appCategory(g.app, ov)
     totals[category] = (totals[category] || 0) + ms
     var perApp = appTotals[category]
     if (!perApp) {
@@ -1649,12 +1808,12 @@ function daySpanView(day, key, accentHex) {
       ms: ms,
       startFrac: Math.max(0, Math.min(1, (g.start - dayStart) / dayRange)),
       endFrac: Math.max(0, Math.min(1, (g.end - dayStart) / dayRange)),
-      color: categoryColor(category, accentHex),
+      color: categoryColor(category, accentHex, catNames, catColors),
     })
   }
   var categories = []
-  for (var c = 0; c < APP_CATEGORIES.length; c++) {
-    var name = APP_CATEGORIES[c]
+  for (var c = 0; c < catNames.length; c++) {
+    var name = catNames[c]
     if (totals[name] > 0) {
       var apps = []
       var perApp = appTotals[name] || {}
@@ -1668,7 +1827,7 @@ function daySpanView(day, key, accentHex) {
       categories.push({
         category: name,
         ms: totals[name],
-        color: categoryColor(name, accentHex),
+        color: categoryColor(name, accentHex, catNames),
         apps: apps,
       })
     }
@@ -3110,6 +3269,19 @@ if (typeof module !== "undefined" && module && module.exports) {
 
     appList: appList,
     expandedAppList: expandedAppList,
+    DEFAULT_APP_CATEGORIES: DEFAULT_APP_CATEGORIES,
+    APP_CATEGORIES: APP_CATEGORIES,
+    categoryNames: categoryNames,
+    sanitizeCustomCategories: sanitizeCustomCategories,
+    sanitizeCategoryColors: sanitizeCategoryColors,
+    sanitizeCategoryOverrides: sanitizeCategoryOverrides,
+    categoryOverridePairs: categoryOverridePairs,
+    categoryOverridesWith: categoryOverridesWith,
+    categoryOverridesWithout: categoryOverridesWithout,
+    customCategoriesWith: customCategoriesWith,
+    customCategoriesWithout: customCategoriesWithout,
+    appCategory: appCategory,
+    categoryColor: categoryColor,
     DONUT_MAX_SLICES: DONUT_MAX_SLICES,
     DONUT_MIN_PCT: DONUT_MIN_PCT,
     totalFor: totalFor,

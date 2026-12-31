@@ -787,14 +787,11 @@ test("timeline hides completely via setting, with its icon", () => {
   assert.match(hero, /visible: !heroHeader\.hideTimeline/)
 })
 
-test("browsers expand into merged site rows via setting", () => {
-  assert.match(panel, /expandBrowser: root\.prefs\.expandBrowser === true/)
-  // Donut and legend share one source list so they always agree.
-  assert.match(panel, /Model\.expandedAppList\(root\.activeDay\)/)
+test("app list uses the aggregated source (no per-site expand toggle)", () => {
+  assert.match(panel, /Model\.appList\(root\.activeDay\)/)
   assert.match(panel, /Model\.groupedApps\(root\.listedApps/)
-  assert.match(menu, /signal expandBrowserToggled/)
-  assert.match(panel, /writeSetting\("expandBrowser", !root\.expandBrowser\)/)
-  assert.match(menu, /shown: root\.expandBrowser/)
+  assert.doesNotMatch(menu, /expandBrowserToggled/)
+  assert.doesNotMatch(panel, /expandBrowser/)
 })
 
 test("donut hover shows the slice percentage, not a duplicate duration", () => {
@@ -829,7 +826,7 @@ test("day view swaps the donut page and the timeline page", () => {
   // One Model view call over the active day's spans, threaded down.
   assert.match(
     panel,
-    /Model\.daySpanView\(root\.activeDay, root\.activeDayKey, Color\.accent\)/,
+    /Model\.daySpanView\(root\.activeDay, root\.activeDayKey, Color\.accent, root\.categoryOverrides, root\.customCategories, root\.categoryColors\)/,
   )
   assert.match(panel, /DayTimeline \{/)
   assert.match(panel, /visible: root\.dayView === "apps"/)

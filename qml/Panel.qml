@@ -35,12 +35,15 @@ Panel {
     readonly property bool hideYearly: root.prefs.hideYearly === true
     readonly property bool hideDailyInsights: root.prefs.hideDailyInsights === true
     readonly property bool hideTimeline: root.prefs.hideTimeline === true
-    readonly property bool expandBrowser: root.prefs.expandBrowser === true
     // Day view: the apps donut or the 24h timeline. A hidden timeline
     // forces the donut and hides the hero icon; unset prefs render the
     // donut; the retired demo toggle still opts in, so its live setting
     // keeps working.
     readonly property string dayView: root.hideTimeline ? "apps" : Model.parseDayView(root.prefs.dayView, root.prefs.hideDayTimeline)
+    readonly property var customCategories: Model.sanitizeCustomCategories(root.prefs.customCategories)
+    readonly property var categoryNames: Model.categoryNames(root.customCategories)
+    readonly property var categoryOverrides: Model.sanitizeCategoryOverrides(root.prefs.categoryOverrides, root.categoryNames)
+    readonly property var categoryColors: Model.sanitizeCategoryColors(root.prefs.categoryColors, root.categoryNames)
     readonly property bool hideYearInsights: root.prefs.hideYearInsights === true
     readonly property bool hideEasterEggs: root.prefs.hideEasterEggs === true
     readonly property bool hideRecordTrophy: root.prefs.hideRecordTrophy === true
@@ -115,6 +118,7 @@ Panel {
     // Settings-menu list editing: prefs store comma strings, the menu
     // shows one row per entry with a save box and remove buttons.
     readonly property var aliasEntries: Model.aliasPairs(root.prefs.appAliases)
+    readonly property var categoryOverrideEntries: Model.categoryOverridePairs(root.categoryOverrides)
     function addIgnored(name) {
         root.writeSetting("ignoredApps", Model.ignoredWith(root.ignoredList, name).join(", "));
     }
@@ -135,6 +139,31 @@ Panel {
             inverse[String(to).toLowerCase()] = from;
             root.service.refoldToday(inverse);
         }
+    }
+    function addCustomCategory(name, color) {
+        root.writeSetting("customCategories", Model.customCategoriesWith(root.customCategories, name));
+        var c = Model.normalizeHex(color);
+        var trimmed = String(name || "").trim();
+        if (trimmed && c) {
+            var next = Object.assign({}, root.categoryColors || {});
+            next[trimmed] = c;
+            root.writeSetting("categoryColors", next);
+        }
+    }
+    function removeCustomCategory(name) {
+        root.writeSetting("customCategories", Model.customCategoriesWithout(root.customCategories, name));
+        var trimmed = String(name || "").trim();
+        if (trimmed) {
+            var next = Object.assign({}, root.categoryColors || {});
+            delete next[trimmed];
+            root.writeSetting("categoryColors", next);
+        }
+    }
+    function addCategoryOverride(app, category) {
+        root.writeSetting("categoryOverrides", Model.categoryOverridesWith(root.categoryOverrides, app, category));
+    }
+    function removeCategoryOverride(app) {
+        root.writeSetting("categoryOverrides", Model.categoryOverridesWithout(root.categoryOverrides, app));
     }
 
     // App detail is always kept a full year; the service never keeps
@@ -162,7 +191,7 @@ Panel {
     // Expanded browsers list per-site rows merged across browsers;
     // grouped apps keep one bucket per app. Donut and legend derive
     // from the same source so they always agree.
-    readonly property var listedApps: serviceReady ? (root.expandBrowser ? Model.expandedAppList(root.activeDay) : Model.appList(root.activeDay)) : []
+    readonly property var listedApps: serviceReady ? Model.appList(root.activeDay) : []
     readonly property var groupedApps: serviceReady ? Model.groupedApps(root.listedApps, Model.DONUT_MAX_SLICES, Model.DONUT_MIN_PCT) : []
     readonly property var fullApps: serviceReady ? root.listedApps : []
     // Single derivation for the paginated week trend; offset clamps to pages.
@@ -239,7 +268,7 @@ Panel {
     readonly property var segments: Model.arcSegments(root.groupedApps)
     readonly property var sliceColors: Model.sliceColors(root.groupedApps.length, Color.accent)
     // Day-timeline spans: one view call, threaded down to the strip.
-    readonly property var daySpans: serviceReady ? Model.daySpanView(root.activeDay, root.activeDayKey, Color.accent) : null
+    readonly property var daySpans: serviceReady ? Model.daySpanView(root.activeDay, root.activeDayKey, Color.accent, root.categoryOverrides, root.customCategories, root.categoryColors) : null
     // Experimental hourly rhythm for the timeline page; same day, same spans.
     readonly property var dayHours: serviceReady ? Model.dayHourlyView(root.activeDay, Color.accent) : null
     readonly property int groupedCount: root.groupedApps.length
@@ -712,7 +741,6 @@ Panel {
                             onBackRequested: root.openConfig(false)
                             hideYearly: root.hideYearly
                             hideTimeline: root.hideTimeline
-                            expandBrowser: root.expandBrowser
                             hideDailyInsights: root.hideDailyInsights
                             hideYearInsights: root.hideYearInsights
                             weekCount: root.weekCount
@@ -728,6 +756,9 @@ Panel {
                             heroDefaultColor: root.heroDefaultColor
                             ignoredEntries: root.ignoredList
                             aliasEntries: root.aliasEntries
+                            customCategories: root.customCategories
+                            categoryOverrideEntries: root.categoryOverrideEntries
+                            categoryNames: root.categoryNames
                             dailyGoalHours: root.dailyGoalHours
                             dailyGoalOptions: root.dailyGoalOptions
                             storageLabel: root.storageLabel
@@ -735,7 +766,6 @@ Panel {
                             hintMode: root.hintMode
                             onYearlyToggled: root.writeSetting("hideYearly", !root.hideYearly)
                             onTimelineToggled: root.writeSetting("hideTimeline", !root.hideTimeline)
-                            onExpandBrowserToggled: root.writeSetting("expandBrowser", !root.expandBrowser)
                             onDailyInsightsToggled: root.writeSetting("hideDailyInsights", !root.hideDailyInsights)
                             onYearInsightsToggled: root.writeSetting("hideYearInsights", !root.hideYearInsights)
                             onWeekWindowSelected: function (count) {
@@ -758,6 +788,18 @@ Panel {
                             }
                             onAliasRemoved: function (from) {
                                 root.removeAlias(from);
+                            }
+                            onCustomCategoryAdded: function (name, color) {
+                                root.addCustomCategory(name, color);
+                            }
+                            onCustomCategoryRemoved: function (name) {
+                                root.removeCustomCategory(name);
+                            }
+                            onCategoryOverrideAdded: function (app, category) {
+                                root.addCategoryOverride(app, category);
+                            }
+                            onCategoryOverrideRemoved: function (app) {
+                                root.removeCategoryOverride(app);
                             }
                             onDailyGoalSelected: function (hours) {
                                 if (hours !== root.dailyGoalHours)
