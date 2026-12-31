@@ -159,7 +159,7 @@ Column {
                                         tipBackground: root.panelBackground
 
                                         hovered: cellMouse.containsMouse && cellBox.modelData !== null && cellBox.modelData.future !== true
-                                        tipText: cellBox.modelData ? Model.formatDate(cellBox.modelData.date) + " \u00b7 " + (cellBox.modelData.ms > 0 ? Model.fmt(cellBox.modelData.ms) : "no data") : ""
+                                        tipText: cellBox.modelData ? Model.weekdayLabel(cellBox.modelData.date) + ", " + Model.formatDate(cellBox.modelData.date) + " \u00b7 " + (cellBox.modelData.ms > 0 ? Model.fmt(cellBox.modelData.ms) : "no data") : ""
                                     }
                                 }
                             }
