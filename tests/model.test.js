@@ -16,8 +16,8 @@ test("fmt renders compact durations", () => {
   assert.equal(Model.fmt(45000), "45s")
   assert.equal(Model.fmt(60000), "1m")
   assert.equal(Model.fmt(1800000), "30m")
-  assert.equal(Model.fmt(3600000), "01h 00m")
-  assert.equal(Model.fmt(5400000), "01h 30m")
+  assert.equal(Model.fmt(3600000), "1h")
+  assert.equal(Model.fmt(5400000), "1h 30m")
   assert.equal(Model.fmt(-5000), "0m")
 })
 
@@ -1057,7 +1057,7 @@ test("yearFacts shows BUSIEST WEEK for a full consecutive week", () => {
   const cards = Model.yearFacts(days, {}, {}, 2026, "2026-08-16")
   const span = cards.find((c) => c.label === "BUSIEST WEEK")
   assert.ok(span)
-  assert.match(span.value, /Aug 10–16 · 07h 00m, your peak week/)
+  assert.match(span.value, /Aug 10–16 · 7h, your peak week/)
 })
 
 function weekEntry(hours) {

@@ -1132,8 +1132,8 @@ function pad2(n) {
   return n < 10 ? "0" + n : String(n)
 }
 
-// Compact human duration: "0m", "45s", "23m", "03h 00m", "02h 14m".
-// Hours+minutes are zero-padded so lists line up. Non-finite -> "0m".
+// Compact human duration: "0m", "45s", "23m", "3h", "2h 14m".
+// Non-finite input renders as zero rather than "Infinityh".
 function fmt(ms) {
   ms = Number(ms)
   if (!isFinite(ms)) ms = 0
@@ -1144,7 +1144,24 @@ function fmt(ms) {
   if (mins < 60) return mins + "m"
   var h = Math.floor(mins / 60)
   var m = mins % 60
+  return m === 0 ? h + "h" : h + "h " + m + "m"
+}
+
+// Padded duration for aligned summary rows: "00h 00m", "09h 02m".
+function fmtAligned(ms) {
+  ms = Number(ms)
+  if (!isFinite(ms)) ms = 0
+  ms = Math.max(0, Math.round(ms))
+  if (ms <= 0) return "00h 00m"
+  if (ms < 60000) return "00h 00m"
+  var mins = Math.round(ms / 60000)
+  var h = Math.floor(mins / 60)
+  var m = mins % 60
   return pad2(h) + "h " + pad2(m) + "m"
+}
+
+function fmtDeltaAligned(ms) {
+  return (ms < 0 ? "-" : "+") + " " + fmtAligned(Math.abs(ms))
 }
 
 function fmtDelta(ms) {
@@ -2161,7 +2178,7 @@ function insights(day, days, todayKey, activeKey, weekEndKey) {
   var apps = appList(day)
   var topApp = apps.length ? apps[0] : null
   var topLabel = topApp
-    ? displayName(topApp.app) + " \u00b7 " + fmt(topApp.ms)
+    ? displayName(topApp.app) + " \u00b7 " + fmtAligned(topApp.ms)
     : "\u2014"
   // Rows carry kind + dir so the panel renders meaning without parsing
   // label text: kind is "top" | "delta" | "busiest", dir is
@@ -2178,7 +2195,7 @@ function insights(day, days, todayKey, activeKey, weekEndKey) {
   var compareKey = prevKey(key)
   var compareTotal = totalFor(days, compareKey)
   var delta = total - compareTotal
-  var compareLabel = compareTotal > 0 ? fmtDelta(delta) : "\u2014"
+  var compareLabel = compareTotal > 0 ? fmtDeltaAligned(delta) : "\u2014"
   var vsLabel = isToday ? "vs Yesterday" : "vs " + weekdayLabel(compareKey)
   list.push({
     label: vsLabel,
@@ -2197,7 +2214,7 @@ function insights(day, days, todayKey, activeKey, weekEndKey) {
   var busiest = busiestWeekDay(days, weekEndKey || todayKey)
   var busiestLabel =
     busiest.total > 0
-      ? weekdayLabel(busiest.key) + " \u00b7 " + fmt(busiest.total)
+      ? weekdayLabel(busiest.key) + " \u00b7 " + fmtAligned(busiest.total)
       : "\u2014"
   list.push({
     label: "Busiest day (7d)",
