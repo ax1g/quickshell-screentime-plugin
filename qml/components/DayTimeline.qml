@@ -66,6 +66,20 @@ Column {
         clip: true
         color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.10)
 
+        // Subtle guide lines at the day-quarter marks.
+        Repeater {
+            model: [0, 0.25, 0.5, 0.75, 1]
+
+            Rectangle {
+                required property var modelData
+                x: Math.max(0, Math.min(strip.width - 1, strip.width * Number(modelData)))
+                width: 1
+                height: strip.height
+                color: root.foreground
+                opacity: 0.12
+            }
+        }
+
         Repeater {
             model: root.segments
 
