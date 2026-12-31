@@ -850,6 +850,11 @@ test("day view swaps the donut page and the timeline page", () => {
   )
   assert.match(timeline, /required property bool partial/)
   assert.match(timeline, /visible: root\.partial/)
+  // SHOW MORE expands every timeline category; SHOW LESS collapses them.
+  assert.match(panel, /showMore: root\.expanded/)
+  assert.match(timeline, /required property bool showMore/)
+  assert.match(timeline, /onShowMoreChanged: root\.expanded = \(\{\}\)/)
+  assert.match(timeline, /return root\.showMore === true/)
   assert.match(
     panel,
     /writeSetting\("dayView", root\.dayView === "timeline" \? "apps" : "timeline"\)/,

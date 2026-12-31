@@ -17,6 +17,7 @@ Column {
     required property double dayTotal
     required property double recordedMs
     required property bool partial
+    required property bool showMore
     required property color foreground
     required property string fontFamily
     required property color tipBackground
@@ -141,20 +142,26 @@ Column {
     }
 
     // One collapsible row per category present in the spans,
-    // most-used first and collapsed by default; expanding reveals the
-    // per-site rows underneath, most-used first. Expansion is local
-    // display state: it survives data refreshes and never touches the
-    // recorded spans.
+    // most-used first; expanding reveals the per-site rows underneath,
+    // most-used first. SHOW MORE opens every category and SHOW LESS
+    // collapses them all; individual clicks still toggle one row.
+    // Expansion is local display state and never touches recorded spans.
     property var expanded: ({})
+
+    // A mode change clears per-row overrides so SHOW LESS always closes
+    // everything opened under SHOW MORE.
+    onShowMoreChanged: root.expanded = ({});
 
     function toggleCategory(name) {
         var next = Object.assign({}, root.expanded);
-        next[name] = !next[name];
+        next[name] = !root.isExpanded(name);
         root.expanded = next;
     }
 
     function isExpanded(name) {
-        return root.expanded ? root.expanded[name] === true : false;
+        if (root.expanded && Object.prototype.hasOwnProperty.call(root.expanded, name))
+            return root.expanded[name] === true;
+        return root.showMore === true;
     }
 
     Column {
