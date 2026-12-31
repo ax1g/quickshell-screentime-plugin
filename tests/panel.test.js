@@ -936,3 +936,11 @@ test("main panel grows with content instead of scrolling", () => {
   assert(scroll, "panelScroll block exists")
   assert(scroll[0].includes("interactive: false"))
 })
+
+test("panel loader stays visible so its popup window can map", () => {
+  const widget = qml("BarWidget.qml")
+  const loader = widget.match(
+    /Loader\s*\{[\s\S]*?id: panelLoader[\s\S]*?onLoaded:/,
+  )[0]
+  assert.doesNotMatch(loader, /visible:\s*false/)
+})

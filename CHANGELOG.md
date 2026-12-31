@@ -39,6 +39,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- The screen-time popup opens correctly on current Omarchy shells.
+- Switching workspaces on multi-monitor setups no longer freezes the shell for a moment.
 - Daily timeline sessions now keep recording through long focus periods
   and correctly split at midnight when you switch apps, change tabs, or lock.
 - Yearly retro cards now balance across both columns by measured height
