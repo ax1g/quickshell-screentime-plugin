@@ -1929,13 +1929,7 @@ function insights(day, days, todayKey, activeKey, weekEndKey) {
   var apps = appList(day)
   var topApp = apps.length ? apps[0] : null
   var topLabel = topApp
-    ? displayName(topApp.app) +
-      " \u00b7 " +
-      "(" +
-      topApp.pct +
-      "%)" +
-      " \u00b7 " +
-      fmt(topApp.ms)
+    ? displayName(topApp.app) + " \u00b7 " + fmt(topApp.ms)
     : "\u2014"
   // Rows carry kind + dir so the panel renders meaning without parsing
   // label text: kind is "top" | "delta" | "busiest", dir is

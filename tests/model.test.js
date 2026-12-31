@@ -304,6 +304,9 @@ test("insights renders the top app with its refined display name", () => {
   const rows = Model.insights(today, {}, "2026-08-15", "2026-08-15")
   assert.ok(rows[0].value.includes("agent"))
   assert.ok(!rows[0].value.includes("com.omarchy"))
+  // No percentage competing with the app name for width.
+  assert.ok(!rows[0].value.includes("%"))
+  assert.equal(rows[0].value, "agent \u00b7 1h")
 })
 
 test("insights returns 3 rows with dashes when no activity", () => {
