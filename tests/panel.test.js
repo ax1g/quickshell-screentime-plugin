@@ -804,10 +804,16 @@ test("day view swaps the donut page and the timeline page", () => {
     panel,
     /Model\.parseDayView\(root\.prefs\.dayView, root\.prefs\.hideDayTimeline\)/,
   )
-  // The toggle lives with the settings gear at the top.
+  // A superscript eye on the day total toggles the timeline.
   assert.match(hero, /required property string dayView/)
   assert.match(hero, /signal dayViewToggled/)
   assert.match(hero, /id: dayToggle/)
+  assert.match(
+    hero,
+    /text: heroHeader\.dayView === "timeline" \? "\\uf070" : "\\uf06e"/,
+  )
+  assert.match(hero, /anchors\.left: heroTotal\.right/)
+  assert.match(hero, /anchors\.top: heroTotal\.top/)
   assert.match(panel, /dayView: root\.dayView/)
   assert.match(panel, /onDayViewToggled/)
   // One Model view call over the active day's spans, threaded down.

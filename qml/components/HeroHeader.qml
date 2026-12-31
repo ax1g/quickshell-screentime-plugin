@@ -2,7 +2,7 @@ import QtQuick
 import qs.Commons
 import "../../js/Model.js" as Model
 
-// Day total + SHOW MORE/LESS toggle + config gear.
+// Day total with an eye superscript for the timeline + SHOW MORE/LESS + gear.
 
 Item {
     id: heroHeader
@@ -24,7 +24,7 @@ Item {
     required property double dayTotal
     required property string activeDayKey
     required property string activeDayLabel
-    // Day view toggle state; the timeline page lives beside the gear.
+    // Day view toggle state; the eye sits superscript on the day total.
     required property string dayView
     // Hidden timeline hides the toggle with the view it would open.
     required property bool hideTimeline
@@ -149,49 +149,6 @@ Item {
         // qmllint enable unqualified
     }
 
-    // Day view toggle; sits with the settings gear at the top.
-    Text {
-        id: dayToggle
-        visible: !heroHeader.hideTimeline
-        text: heroHeader.dayView === "timeline" ? "\uf200" : "\uf080"
-        color: dayToggleMouse.containsMouse ? heroHeader.foreground : Qt.darker(heroHeader.foreground, 1.4)
-        font.family: heroHeader.fontFamily
-        font.pixelSize: Style.font.caption
-        anchors.right: configGear.left
-        anchors.rightMargin: visible ? Style.space(8) : 0
-        anchors.verticalCenter: configGear.verticalCenter
-    }
-
-    MouseArea {
-        id: dayToggleMouse
-        visible: dayToggle.visible
-        anchors.fill: dayToggle
-        anchors.margins: -Style.space(4)
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onClicked: heroHeader.dayViewToggled()
-
-        // Parented to the toggle's own hit area so the tip centers
-        // above the icon, like the gear's.
-        ScreenTip {
-            foreground: heroHeader.foreground
-            fontFamily: heroHeader.fontFamily
-            tipBackground: heroHeader.tipBackground
-
-            hovered: dayToggleMouse.containsMouse
-            tipText: heroHeader.dayView === "timeline" ? "Show apps donut" : "Show day timeline"
-        }
-    }
-
-    HintBadge {
-        label: "d"
-        fontFamily: heroHeader.fontFamily
-        accent: heroHeader.accent
-        show: heroHeader.hintMode && !heroHeader.hideTimeline
-        anchors.top: dayToggle.top
-        anchors.right: dayToggle.right
-    }
-
     // Config gear; opens the prefs slide-over drawer.
     Text {
         id: configGear
@@ -295,18 +252,72 @@ Item {
         anchors.left: heroIcon.right
         anchors.leftMargin: Style.space(14)
         anchors.right: parent.right
-        anchors.rightMargin: showMoreCorner.implicitWidth + configGear.implicitWidth + (dayToggle.visible ? dayToggle.implicitWidth + Style.space(8) : 0) + Style.space(24)
+        anchors.rightMargin: showMoreCorner.implicitWidth + configGear.implicitWidth + Style.space(24)
         anchors.top: parent.top
         spacing: 0
 
-        Text {
-            text: heroHeader.dayTotal > 0 ? Model.fmt(heroHeader.dayTotal) : "0m"
-            color: heroHeader.foreground
-            font.family: heroHeader.fontFamily
-            font.pixelSize: Style.fontPx(1.5)
-            font.bold: true
-            elide: Text.ElideRight
+        // Day total with a superscript eye: clicking opens the session
+        // timeline ("where did the time go"), clicking again returns
+        // to the apps donut.
+        Item {
+            id: heroTotalRow
             width: parent.width
+            height: heroTotal.implicitHeight + Style.space(2)
+
+            Text {
+                id: heroTotal
+                text: heroHeader.dayTotal > 0 ? Model.fmt(heroHeader.dayTotal) : "0m"
+                color: heroHeader.foreground
+                font.family: heroHeader.fontFamily
+                font.pixelSize: Style.fontPx(1.5)
+                font.bold: true
+                anchors.top: parent.top
+                anchors.topMargin: Style.space(2)
+                anchors.left: parent.left
+            }
+
+            Text {
+                id: dayToggle
+                visible: !heroHeader.hideTimeline
+                text: heroHeader.dayView === "timeline" ? "\uf070" : "\uf06e"
+                color: dayToggleMouse.containsMouse || heroHeader.dayView === "timeline" ? heroHeader.foreground : Qt.darker(heroHeader.foreground, 1.4)
+                font.family: heroHeader.fontFamily
+                font.pixelSize: Style.font.caption
+                anchors.left: heroTotal.right
+                anchors.leftMargin: Style.space(3)
+                anchors.top: heroTotal.top
+                anchors.topMargin: -Style.space(2)
+            }
+
+            MouseArea {
+                id: dayToggleMouse
+                visible: dayToggle.visible
+                anchors.fill: dayToggle
+                anchors.margins: -Style.space(4)
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: heroHeader.dayViewToggled()
+
+                // Parented to the toggle's own hit area so the tip
+                // centers above the eye, like the gear's.
+                ScreenTip {
+                    foreground: heroHeader.foreground
+                    fontFamily: heroHeader.fontFamily
+                    tipBackground: heroHeader.tipBackground
+
+                    hovered: dayToggleMouse.containsMouse
+                    tipText: heroHeader.dayView === "timeline" ? "Show apps donut" : "Show day timeline"
+                }
+            }
+
+            HintBadge {
+                label: "d"
+                fontFamily: heroHeader.fontFamily
+                accent: heroHeader.accent
+                show: heroHeader.hintMode && !heroHeader.hideTimeline
+                anchors.top: dayToggle.top
+                anchors.right: dayToggle.right
+            }
         }
 
         Text {
