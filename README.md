@@ -70,7 +70,7 @@ list.
 ## Install
 
 ```bash
-omarchy plugin add https://github.com/ax1g/quickshell-screentime-plugin.git
+omarchy plugin add https://github.com/ax1g/screen-time.git
 omarchy plugin enable agx.screen-time
 ```
 

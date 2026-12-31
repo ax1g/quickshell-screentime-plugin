@@ -7,12 +7,12 @@ started.
 
 1. Clone the repo:
    ```
-   git clone https://github.com/ax1g/quickshell-screentime-plugin.git
+   git clone https://github.com/ax1g/screen-time.git
    ```
 2. Install [Omarchy](https://github.com/ax1g/omarchy) with Quickshell.
 3. Link the plugin into your Omarchy config:
    ```
-   omarchy plugin add quickshell-screentime-plugin
+   omarchy plugin add https://github.com/ax1g/screen-time.git
    ```
 4. The shell hot-reloads the plugin on file save — no build step required.
 
