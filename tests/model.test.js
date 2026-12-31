@@ -306,7 +306,7 @@ test("insights renders the top app with its refined display name", () => {
   assert.ok(!rows[0].value.includes("com.omarchy"))
   // No percentage competing with the app name for width.
   assert.ok(!rows[0].value.includes("%"))
-  assert.equal(rows[0].value, "agent \u00b7 01h 00m")
+  assert.equal(rows[0].value, "agent \u00b7 1h 00m")
 })
 
 test("insights returns 3 rows with dashes when no activity", () => {

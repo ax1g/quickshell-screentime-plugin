@@ -1147,17 +1147,17 @@ function fmt(ms) {
   return m === 0 ? h + "h" : h + "h " + m + "m"
 }
 
-// Padded duration for aligned summary rows: "00h 00m", "09h 02m".
+// Aligned duration for summary rows: "0h 00m", "9h 02m".
 function fmtAligned(ms) {
   ms = Number(ms)
   if (!isFinite(ms)) ms = 0
   ms = Math.max(0, Math.round(ms))
-  if (ms <= 0) return "00h 00m"
-  if (ms < 60000) return "00h 00m"
+  if (ms <= 0) return "0h 00m"
+  if (ms < 60000) return "0h 00m"
   var mins = Math.round(ms / 60000)
   var h = Math.floor(mins / 60)
   var m = mins % 60
-  return pad2(h) + "h " + pad2(m) + "m"
+  return h + "h " + pad2(m) + "m"
 }
 
 function fmtDeltaAligned(ms) {
