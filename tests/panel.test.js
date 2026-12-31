@@ -912,6 +912,15 @@ test("year graph toggles bars and heatmap in place with a persisted mode", () =>
   assert.match(panel, /tag === "g"/)
 })
 
+test("heatmap scroll survives data updates", () => {
+  const heatmap = comp("YearHeatmap.qml")
+  // Weeks changing (new data) must not reset the scroll position.
+  assert.doesNotMatch(heatmap, /onWeeksChanged: restorePosition\(\)/)
+  // Explicit position changes still re-restore.
+  assert.match(heatmap, /onSavedWeekChanged: restorePosition\(\)/)
+  assert.match(heatmap, /onCurrentMonthChanged: restorePosition\(\)/)
+})
+
 test("retro cards split by measured heights with a deferred pass", () => {
   const drawer = qml("YearDrawer.qml")
   // Greedy shortest-column masonry, not estimated line scores.

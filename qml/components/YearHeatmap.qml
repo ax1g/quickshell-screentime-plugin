@@ -47,8 +47,8 @@ Column {
     }
 
     // Sticky position wins; otherwise the current month docks at the
-    // right end (past years start at January). Resizes never reset:
-    // only new weeks or a new saved pick re-restore.
+    // right end (past years start at January). Data updates never
+    // reset the scroll; only a new saved pick or month change does.
     function restorePosition() {
         var maxX = Math.max(0, heatScroll.contentWidth - heatScroll.width);
         var target = 0;
@@ -65,7 +65,6 @@ Column {
         heatScroll.contentX = Math.max(0, Math.min(target, maxX));
     }
 
-    onWeeksChanged: restorePosition()
     onSavedWeekChanged: restorePosition()
     onCurrentMonthChanged: restorePosition()
     Component.onCompleted: Qt.callLater(restorePosition)
