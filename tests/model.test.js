@@ -2416,6 +2416,31 @@ test("daySpanView places spans on a full 00:00–24:00 day", () => {
   )
 })
 
+test("legacy history without spans or months/years loads untouched", () => {
+  // Old files (v1.x) carry days with total/apps only and no months or
+  // years sections; they must load with identity preserved.
+  const days = {
+    "2026-12-30": { total: 3600000, apps: { zen: 3600000 } },
+  }
+  const clean = Model.sanitizeHistory(days, undefined, undefined)
+  assert.equal(clean.days, days)
+  assert.deepEqual(clean.months, {})
+  assert.deepEqual(clean.years, {})
+  // The old day reports partial coverage instead of fabricated spans.
+  const view = Model.daySpanView(
+    clean.days["2026-12-30"],
+    "2026-12-30",
+    "#e45b93",
+  )
+  assert.equal(view.recordedMs, 0)
+  assert.equal(view.partial, true)
+  assert.equal(view.segments.length, 0)
+  assert.deepEqual(
+    view.axis.map((a) => a.label),
+    ["00:00", "06:00", "12:00", "18:00", "24:00"],
+  )
+})
+
 test("daySpanView segments and categories sum to the recorded spans", () => {
   const t0 = new Date(2026, 8, 21, 7, 0, 0).getTime()
   const spans = [
