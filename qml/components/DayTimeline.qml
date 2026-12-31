@@ -270,22 +270,25 @@ Column {
 
             Rectangle {
                 width: parent.width - catColorBox.width - addCatBtn.width - Style.space(16)
-                height: Style.space(28)
-                radius: Style.space(4)
-                color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.08)
-                border.width: 1
-                border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.12)
+                height: catInput.implicitHeight + Style.space(14)
+                radius: Style.space(6)
+                color: "transparent"
+                border.width: catInput.activeFocus ? 2 : 1
+                border.color: catInput.activeFocus ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.25)
                 TextInput {
                     id: catInput
+                    KeyNavigation.tab: catColorInput
+                    KeyNavigation.backtab: overrideAppInput
                     anchors.fill: parent
-                    anchors.leftMargin: Style.space(8)
-                    anchors.rightMargin: Style.space(8)
+                    leftPadding: Style.space(8)
+                    rightPadding: Style.space(8)
                     verticalAlignment: TextInput.AlignVCenter
                     color: root.foreground
-                    selectionColor: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.25)
+                    selectionColor: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.35)
                     selectedTextColor: root.foreground
                     font.family: root.fontFamily
                     font.pixelSize: Style.font.bodySmall
+                    selectByMouse: true
                     clip: true
                     onAccepted: {
                         var v = text.trim();
@@ -294,6 +297,7 @@ Column {
                             root.customCategoryAdded(v, c);
                             text = "";
                             catColorInput.text = "";
+                            catInput.focus = false;
                         }
                     }
                 }
@@ -308,28 +312,47 @@ Column {
                     font.family: root.fontFamily
                     font.pixelSize: Style.font.bodySmall
                 }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.NoButton
+                    hoverEnabled: true
+                    cursorShape: Qt.IBeamCursor
+                }
             }
 
             Rectangle {
                 id: catColorBox
-                width: Style.space(72)
-                height: Style.space(28)
-                radius: Style.space(4)
-                color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.08)
-                border.width: 1
-                border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.12)
+                width: Style.space(80)
+                height: catColorInput.implicitHeight + Style.space(14)
+                radius: Style.space(6)
+                color: "transparent"
+                border.width: catColorInput.activeFocus ? 2 : 1
+                border.color: catColorInput.activeFocus ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.25)
                 TextInput {
                     id: catColorInput
+                    KeyNavigation.tab: overrideAppInput
+                    KeyNavigation.backtab: catInput
                     anchors.fill: parent
-                    anchors.leftMargin: Style.space(8)
-                    anchors.rightMargin: Style.space(8)
+                    leftPadding: Style.space(8)
+                    rightPadding: Style.space(8)
                     verticalAlignment: TextInput.AlignVCenter
                     color: root.foreground
-                    selectionColor: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.25)
+                    selectionColor: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.35)
                     selectedTextColor: root.foreground
                     font.family: root.fontFamily
                     font.pixelSize: Style.font.bodySmall
+                    selectByMouse: true
                     clip: true
+                    onAccepted: {
+                        var v = catInput.text.trim();
+                        var c = catColorInput.text.trim();
+                        if (v !== "") {
+                            root.customCategoryAdded(v, c);
+                            catInput.text = "";
+                            catColorInput.text = "";
+                            catColorInput.focus = false;
+                        }
+                    }
                 }
                 Text {
                     anchors.fill: catColorInput
@@ -341,6 +364,12 @@ Column {
                     opacity: 0.3
                     font.family: root.fontFamily
                     font.pixelSize: Style.font.bodySmall
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.NoButton
+                    hoverEnabled: true
+                    cursorShape: Qt.IBeamCursor
                 }
             }
 
@@ -416,7 +445,7 @@ Column {
         }
 
         Text {
-            text: "Assign app to category (app name = category)"
+            text: "Assign app to category"
             color: root.foreground
             opacity: 0.5
             font.family: root.fontFamily
@@ -430,22 +459,25 @@ Column {
             spacing: Style.space(8)
             Rectangle {
                 width: (parent.width - addOverrideBtn.width - Style.space(16)) / 2
-                height: Style.space(28)
-                radius: Style.space(4)
-                color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.08)
-                border.width: 1
-                border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.12)
+                height: overrideAppInput.implicitHeight + Style.space(14)
+                radius: Style.space(6)
+                color: "transparent"
+                border.width: overrideAppInput.activeFocus ? 2 : 1
+                border.color: overrideAppInput.activeFocus ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.25)
                 TextInput {
                     id: overrideAppInput
+                    KeyNavigation.tab: catInput
+                    KeyNavigation.backtab: catColorInput
                     anchors.fill: parent
-                    anchors.leftMargin: Style.space(8)
-                    anchors.rightMargin: Style.space(8)
+                    leftPadding: Style.space(8)
+                    rightPadding: Style.space(8)
                     verticalAlignment: TextInput.AlignVCenter
                     color: root.foreground
-                    selectionColor: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.25)
+                    selectionColor: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.35)
                     selectedTextColor: root.foreground
                     font.family: root.fontFamily
                     font.pixelSize: Style.font.bodySmall
+                    selectByMouse: true
                     clip: true
                 }
                 Text {
@@ -459,6 +491,12 @@ Column {
                     font.family: root.fontFamily
                     font.pixelSize: Style.font.bodySmall
                 }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.NoButton
+                    hoverEnabled: true
+                    cursorShape: Qt.IBeamCursor
+                }
             }
             Rectangle {
                 id: catPicker
@@ -468,8 +506,8 @@ Column {
                 height: Style.space(28)
                 radius: Style.space(4)
                 color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.08)
-                border.width: 1
-                border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.12)
+                border.width: catPicker.open ? 2 : 1
+                border.color: catPicker.open ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.25)
                 Text {
                     anchors.left: parent.left
                     anchors.leftMargin: Style.space(8)

@@ -1027,6 +1027,7 @@ Panel {
                                         fontFamily: root.contentFontFamily
                                         tipBackground: root.bar ? root.bar.background : Color.background
                                         dayTotal: root.dayTotal
+                                        accent: Color.accent
                                         customCategories: root.customCategories
                                         categoryOverrideEntries: root.categoryOverrideEntries
                                         categoryNames: root.categoryNames
