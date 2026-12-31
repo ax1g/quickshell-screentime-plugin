@@ -428,7 +428,7 @@ Column {
                     height: Math.max(customCatName.implicitHeight, removeCat.implicitHeight)
                     Text {
                         id: removeCat
-                        text: "\u00D7"
+                        text: "\uf1f8"
                         color: root.foreground
                         opacity: 0.6
                         font.family: root.fontFamily
@@ -630,7 +630,7 @@ Column {
                     height: Math.max(overrideName.implicitHeight, removeOverride.implicitHeight)
                     Text {
                         id: removeOverride
-                        text: "\u00D7"
+                        text: "\uf1f8"
                         color: root.foreground
                         opacity: 0.6
                         font.family: root.fontFamily

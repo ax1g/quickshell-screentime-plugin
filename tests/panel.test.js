@@ -479,10 +479,10 @@ test("alias row flows from, arrow, to, save", () => {
   assert.match(menu, /text: "\\u2192"/)
 })
 
-test("alias removal needs two clicks on a left red cross", () => {
+test("alias removal needs two clicks on a left trash control", () => {
   assert.match(menu, /id: aliasEntry/)
   assert.match(menu, /property bool armed: false/)
-  assert.match(menu, /text: aliasEntry\.armed \? "\?" : "\\u00D7"/)
+  assert.match(menu, /text: aliasEntry\.armed \? "\?" : "\\uf1f8"/)
   assert.match(
     menu,
     /color: root\.urgent\s*\n\s*opacity: aliasEntry\.armed \? 1\.0 : 0\.75/,

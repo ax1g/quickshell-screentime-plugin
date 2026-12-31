@@ -1131,7 +1131,7 @@ Column {
 
                             Text {
                                 id: ignoredRemove
-                                text: "×"
+                                text: "\uf1f8"
                                 color: root.urgent
                                 font.family: root.fontFamily
                                 font.pixelSize: Style.font.title
@@ -1369,7 +1369,7 @@ Column {
 
                             Text {
                                 id: aliasRemove
-                                text: aliasEntry.armed ? "?" : "\u00D7"
+                                text: aliasEntry.armed ? "?" : "\uf1f8"
                                 color: root.urgent
                                 opacity: aliasEntry.armed ? 1.0 : 0.75
                                 font.family: root.fontFamily
