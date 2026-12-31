@@ -18,7 +18,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   categories, with exact times on hover and collapsible per-site rows
   that SHOW MORE opens all at once. An hourly rhythm chart from 00 to
   24 calls out your peak hour. Older days without timing details say
-  so plainly instead of inventing timestamps.
+  so plainly instead of inventing timestamps. Experimental: the
+  timeline is new and may change before the final 2.0.0 release.
 - Screen limits replace screen goals: Off/4/6/8/10/12h presets framed
   as time left, with a warning badge in the bar and a countdown in the
   hero. Right-click the bar to cycle the total, the time left and the
