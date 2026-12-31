@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.0] - 2026-12-31
 
 ### Added
 
@@ -12,18 +12,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and a GitHub-style activity heatmap with a toggle icon — your pick,
   and the scroll position, persist across restarts. The heatmap opens
   on the current month and mutes future days.
-- Know your day at a glance: flip the panel between the apps donut and
-  a timeline of your session with the toggle by the settings gear —
-  every focus span lands at its time in the session, colored by one of
-  ten categories (Development, Productivity, Communication,
-  Education & Research, Creative, Web Browsing, Social, Entertainment,
-  Gaming, System & Utilities, Other), with session ticks and exact
-  times on hover. An hourly rhythm chart breaks the day into 24 bars
-  with your peak hour called out. Timeline categories collapse to
-  per-site rows, collapsed by default. Browser apps stay grouped in
-  the main view, while the timeline identifies sites from a
-  clean rule set with no adult entries. Your pick persists across
-  restarts.
+- Know your day at a glance: tap the eye beside the settings gear to
+  flip from the apps donut to a 00:00–24:00 timeline of your day —
+  every focus span lands at its real clock time in one of ten
+  categories, with exact times on hover and collapsible per-site rows
+  that SHOW MORE opens all at once. An hourly rhythm chart from 00 to
+  24 calls out your peak hour. Older days without timing details say
+  so plainly instead of inventing timestamps.
 - Screen limits replace screen goals: Off/4/6/8/10/12h presets framed
   as time left, with a warning badge in the bar and a countdown in the
   hero. Right-click the bar to cycle the total, the time left and the
@@ -38,6 +33,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - The main panel grows with its content instead of scrolling.
+- Hovering a donut slice shows its share of the day, while the app list
+  keeps the exact durations and the top-app insight drops its percentage
+  so long app names have room to breathe.
 
 ### Fixed
 
