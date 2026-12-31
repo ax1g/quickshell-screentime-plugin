@@ -59,6 +59,13 @@ Visual check (lint is not enough):
 `quickshell ipc call agx.screen-time open` (with
 `QS_CONFIG_PATH=/usr/share/omarchy/shell`) and screenshot with `grim`.
 
+## Git workflow
+
+- Linear history only: use `git rebase`, never merge commits.
+- Work on small feature/fix branches (`feat/...`, `fix/...`), not directly on `main`.
+- Before landing, rebase the branch onto latest `main` (`git fetch origin && git rebase origin/main`).
+- Keep commits atomic and rebase-friendly; resolve conflicts in the branch, not with merge commits.
+
 ## Atomic commits (non-negotiable)
 
 - One logical change per commit. Never mix a fix, a feature, a refactor,
