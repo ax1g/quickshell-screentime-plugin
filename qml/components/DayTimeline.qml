@@ -22,6 +22,15 @@ Column {
     required property color foreground
     required property string fontFamily
     required property color tipBackground
+    property var customCategories: []
+    property var categoryOverrideEntries: []
+    property var categoryNames: []
+    property bool showEditor: false
+
+    signal customCategoryAdded(string name, string color)
+    signal customCategoryRemoved(string name)
+    signal categoryOverrideAdded(string app, string category)
+    signal categoryOverrideRemoved(string app)
 
     width: parent.width
     spacing: Style.space(8)
@@ -184,6 +193,368 @@ Column {
     }
 
     Item {
+        width: parent.width
+        height: Math.max(categoriesTitle.implicitHeight, addCatToggle.implicitHeight)
+
+        Text {
+            id: categoriesTitle
+            text: "CATEGORIES"
+            color: root.foreground
+            opacity: 0.45
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.caption
+            font.bold: true
+            font.letterSpacing: 1.5
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+        }
+
+        Text {
+            id: addCatToggle
+            text: root.showEditor ? "−" : "+"
+            color: root.foreground
+            opacity: 0.7
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.body
+            font.bold: true
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+
+            MouseArea {
+                anchors.fill: parent
+                anchors.margins: -Style.space(6)
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.showEditor = !root.showEditor
+            }
+        }
+    }
+
+    // Compact category editor (timeline page).
+    Column {
+        width: parent.width
+        spacing: Style.space(6)
+        visible: root.showEditor
+
+        Text {
+            text: "Your apps, you categorize"
+            color: root.foreground
+            opacity: 0.45
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.caption
+        }
+
+        Row {
+            width: parent.width
+            spacing: Style.space(8)
+
+            Rectangle {
+                width: parent.width - catColorBox.width - addCatBtn.width - Style.space(16)
+                height: Style.space(28)
+                radius: Style.space(4)
+                color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.08)
+                border.width: 1
+                border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.12)
+                TextInput {
+                    id: catInput
+                    anchors.fill: parent
+                    anchors.leftMargin: Style.space(8)
+                    anchors.rightMargin: Style.space(8)
+                    verticalAlignment: TextInput.AlignVCenter
+                    color: root.foreground
+                    selectionColor: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.25)
+                    selectedTextColor: root.foreground
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.bodySmall
+                    clip: true
+                    onAccepted: {
+                        var v = text.trim();
+                        var c = catColorInput.text.trim();
+                        if (v !== "") {
+                            root.customCategoryAdded(v, c);
+                            text = "";
+                            catColorInput.text = "";
+                        }
+                    }
+                }
+                Text {
+                    anchors.fill: catInput
+                    anchors.leftMargin: Style.space(8)
+                    verticalAlignment: Text.AlignVCenter
+                    visible: !catInput.text && !catInput.activeFocus
+                    text: "New category name"
+                    color: root.foreground
+                    opacity: 0.3
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.bodySmall
+                }
+            }
+
+            Rectangle {
+                id: catColorBox
+                width: Style.space(72)
+                height: Style.space(28)
+                radius: Style.space(4)
+                color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.08)
+                border.width: 1
+                border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.12)
+                TextInput {
+                    id: catColorInput
+                    anchors.fill: parent
+                    anchors.leftMargin: Style.space(8)
+                    anchors.rightMargin: Style.space(8)
+                    verticalAlignment: TextInput.AlignVCenter
+                    color: root.foreground
+                    selectionColor: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.25)
+                    selectedTextColor: root.foreground
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.bodySmall
+                    clip: true
+                }
+                Text {
+                    anchors.fill: catColorInput
+                    anchors.leftMargin: Style.space(8)
+                    verticalAlignment: Text.AlignVCenter
+                    visible: !catColorInput.text && !catColorInput.activeFocus
+                    text: "#color"
+                    color: root.foreground
+                    opacity: 0.3
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.bodySmall
+                }
+            }
+
+            Rectangle {
+                id: addCatBtn
+                width: addCatText.implicitWidth + Style.space(16)
+                height: Style.space(28)
+                radius: Style.space(4)
+                color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.08)
+                border.width: 1
+                border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.12)
+                Text {
+                    id: addCatText
+                    anchors.centerIn: parent
+                    text: "ADD"
+                    color: root.foreground
+                    opacity: 0.75
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.caption
+                    font.bold: true
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        var v = catInput.text.trim();
+                        var c = catColorInput.text.trim();
+                        if (v !== "") {
+                            root.customCategoryAdded(v, c);
+                            catInput.text = "";
+                            catColorInput.text = "";
+                        }
+                    }
+                }
+            }
+        }
+
+        Repeater {
+            model: root.customCategories
+            Item {
+                required property var modelData
+                width: parent.width
+                height: Math.max(customCatName.implicitHeight, removeCat.implicitHeight)
+                Text {
+                    id: removeCat
+                    text: "\u00D7"
+                    color: root.foreground
+                    opacity: 0.6
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.fontPx(1.4)
+                    font.bold: true
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Text {
+                    id: customCatName
+                    text: String(modelData)
+                    color: root.foreground
+                    opacity: 0.75
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.bodySmall
+                    anchors.left: removeCat.right
+                    anchors.leftMargin: Style.space(8)
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                MouseArea {
+                    anchors.fill: removeCat
+                    anchors.margins: -Style.space(6)
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.customCategoryRemoved(String(modelData))
+                }
+            }
+        }
+
+        Text {
+            text: "Assign app to category (app name = category)"
+            color: root.foreground
+            opacity: 0.5
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.caption
+            width: parent.width
+            wrapMode: Text.WordWrap
+        }
+
+        Row {
+            width: parent.width
+            spacing: Style.space(8)
+            Rectangle {
+                width: (parent.width - addOverrideBtn.width - Style.space(16)) / 2
+                height: Style.space(28)
+                radius: Style.space(4)
+                color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.08)
+                border.width: 1
+                border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.12)
+                TextInput {
+                    id: overrideAppInput
+                    anchors.fill: parent
+                    anchors.leftMargin: Style.space(8)
+                    anchors.rightMargin: Style.space(8)
+                    verticalAlignment: TextInput.AlignVCenter
+                    color: root.foreground
+                    selectionColor: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.25)
+                    selectedTextColor: root.foreground
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.bodySmall
+                    clip: true
+                }
+                Text {
+                    anchors.fill: overrideAppInput
+                    anchors.leftMargin: Style.space(8)
+                    verticalAlignment: Text.AlignVCenter
+                    visible: !overrideAppInput.text && !overrideAppInput.activeFocus
+                    text: "App name"
+                    color: root.foreground
+                    opacity: 0.3
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.bodySmall
+                }
+            }
+            Rectangle {
+                width: (parent.width - addOverrideBtn.width - Style.space(16)) / 2
+                height: Style.space(28)
+                radius: Style.space(4)
+                color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.08)
+                border.width: 1
+                border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.12)
+                TextInput {
+                    id: overrideCatInput
+                    anchors.fill: parent
+                    anchors.leftMargin: Style.space(8)
+                    anchors.rightMargin: Style.space(8)
+                    verticalAlignment: TextInput.AlignVCenter
+                    color: root.foreground
+                    selectionColor: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.25)
+                    selectedTextColor: root.foreground
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.bodySmall
+                    clip: true
+                    onAccepted: {
+                        var a = overrideAppInput.text.trim();
+                        var c = text.trim();
+                        if (a !== "" && c !== "") {
+                            root.categoryOverrideAdded(a, c);
+                            overrideAppInput.text = "";
+                            text = "";
+                        }
+                    }
+                }
+                Text {
+                    anchors.fill: overrideCatInput
+                    anchors.leftMargin: Style.space(8)
+                    verticalAlignment: Text.AlignVCenter
+                    visible: !overrideCatInput.text && !overrideCatInput.activeFocus
+                    text: "Category"
+                    color: root.foreground
+                    opacity: 0.3
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.bodySmall
+                }
+            }
+            Rectangle {
+                id: addOverrideBtn
+                width: addOverrideText.implicitWidth + Style.space(16)
+                height: Style.space(28)
+                radius: Style.space(4)
+                color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.08)
+                border.width: 1
+                border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.12)
+                Text {
+                    id: addOverrideText
+                    anchors.centerIn: parent
+                    text: "ADD"
+                    color: root.foreground
+                    opacity: 0.75
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.caption
+                    font.bold: true
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        var a = overrideAppInput.text.trim();
+                        var c = overrideCatInput.text.trim();
+                        if (a !== "" && c !== "") {
+                            root.categoryOverrideAdded(a, c);
+                            overrideAppInput.text = "";
+                            overrideCatInput.text = "";
+                        }
+                    }
+                }
+            }
+        }
+
+        Repeater {
+            model: root.categoryOverrideEntries
+            Item {
+                required property var modelData
+                width: parent.width
+                height: Math.max(overrideName.implicitHeight, removeOverride.implicitHeight)
+                Text {
+                    id: removeOverride
+                    text: "\u00D7"
+                    color: root.foreground
+                    opacity: 0.6
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.fontPx(1.4)
+                    font.bold: true
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Text {
+                    id: overrideName
+                    text: modelData.app + " → " + modelData.category
+                    color: root.foreground
+                    opacity: 0.75
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.bodySmall
+                    anchors.left: removeOverride.right
+                    anchors.leftMargin: Style.space(8)
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    elide: Text.ElideRight
+                }
+                MouseArea {
+                    anchors.fill: removeOverride
+                    anchors.margins: -Style.space(6)
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.categoryOverrideRemoved(modelData.app)
+                }
+            }
+        }
+    }
+
+    Item {
         id: categoryList
         width: parent.width
         height: root.listMaxHeight
@@ -322,6 +693,17 @@ Column {
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
                             }
+                        }
+
+                        Text {
+                            visible: root.isExpanded(catDelegate.modelData.category) && (!catDelegate.modelData.apps || catDelegate.modelData.apps.length === 0)
+                            text: "No apps yet"
+                            color: root.foreground
+                            opacity: 0.35
+                            font.family: root.fontFamily
+                            font.pixelSize: Style.font.caption
+                            font.italic: true
+                            leftPadding: Style.space(16)
                         }
                     }
                 }

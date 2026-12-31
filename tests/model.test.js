@@ -2047,19 +2047,19 @@ test("appCategory sorts apps into the five default buckets plus Other", () => {
     ["bruno", "Development"],
     ["obsidian", "Other"],
     ["libreoffice-writer", "Other"],
-    ["discord", "Social & Entertainment"],
-    ["thunderbird", "Social & Entertainment"],
-    ["zoom", "Social & Entertainment"],
+    ["discord", "Socials & Entertainment"],
+    ["thunderbird", "Socials & Entertainment"],
+    ["zoom", "Socials & Entertainment"],
     ["anki", "Other"],
     ["evince", "Other"],
     ["blender", "Other"],
     ["krita", "Other"],
     ["obs-studio", "Other"],
-    ["cawbird", "Social & Entertainment"],
-    ["spotify", "Social & Entertainment"],
-    ["vlc", "Social & Entertainment"],
-    ["steam", "Social & Entertainment"],
-    ["lutris", "Social & Entertainment"],
+    ["cawbird", "Socials & Entertainment"],
+    ["spotify", "Socials & Entertainment"],
+    ["vlc", "Socials & Entertainment"],
+    ["steam", "Socials & Entertainment"],
+    ["lutris", "Socials & Entertainment"],
     ["nautilus", "System & Utilities"],
     ["foot", "System & Utilities"],
     ["bash", "System & Utilities"],
@@ -2359,8 +2359,11 @@ test("daySpanView places spans on a full 00:00–24:00 day", () => {
   assert.ok(Math.abs(view.segments[0].startFrac - 7 / 24) < 0.001)
   assert.ok(Math.abs(view.segments[0].endFrac - 430 / 1440) < 0.001)
   for (const s of view.segments) assert.match(s.color, /^#[0-9a-f]{6}$/)
-  assert.equal(view.categories[0].category, "Web Browsing")
-  assert.equal(view.categories[0].ms, 600000)
+  const wb = view.categories.find((c) => c.category === "Web Browsing")
+  assert.equal(wb.category, "Web Browsing")
+  assert.equal(wb.ms, 600000)
+  // All default categories are always shown.
+  assert.equal(view.categories.length, 5)
   assert.deepEqual(
     view.axis.map((a) => a.label),
     ["00:00", "06:00", "12:00", "18:00", "24:00"],
@@ -2393,10 +2396,13 @@ test("daySpanView places spans on a full 00:00–24:00 day", () => {
   )
   assert.equal(blips.segments.length, 1)
   assert.equal(blips.segments[0].ms, 3000)
-  assert.equal(blips.categories[0].ms, 3000)
+  const blipWb = blips.categories.find((c) => c.category === "Web Browsing")
+  assert.equal(blipWb.ms, 3000)
+  assert.equal(blips.categories.length, 5)
   const empty = Model.daySpanView(null, "2026-09-21", "#e45b93")
   assert.deepEqual(empty.segments, [])
-  assert.deepEqual(empty.categories, [])
+  assert.equal(empty.categories.length, 5)
+  assert.ok(empty.categories.every((c) => c.ms === 0))
   assert.equal(empty.sessionStart, 0)
   assert.equal(empty.sessionEnd, 0)
   assert.equal(empty.recordedMs, 0)
@@ -2898,14 +2904,14 @@ test("default site rules ship no adult entries", () => {
 
 test("site buckets categorize by domain, unknown sites stay browsing", () => {
   const cases = [
-    ["site:facebook.com", "Social & Entertainment"],
-    ["site:x.com", "Social & Entertainment"],
-    ["site:youtube.com", "Social & Entertainment"],
-    ["site:twitch.tv", "Social & Entertainment"],
+    ["site:facebook.com", "Socials & Entertainment"],
+    ["site:x.com", "Socials & Entertainment"],
+    ["site:youtube.com", "Socials & Entertainment"],
+    ["site:twitch.tv", "Socials & Entertainment"],
     ["site:github.com", "Development"],
     ["site:stackoverflow.com", "Development"],
-    ["site:gmail.com", "Social & Entertainment"],
-    ["site:whatsapp.com", "Social & Entertainment"],
+    ["site:gmail.com", "Socials & Entertainment"],
+    ["site:whatsapp.com", "Socials & Entertainment"],
     ["site:docs.google.com", "Web Browsing"],
     ["site:notion.so", "Web Browsing"],
     ["site:chatgpt.com", "Web Browsing"],
@@ -2919,20 +2925,20 @@ test("site buckets categorize by domain, unknown sites stay browsing", () => {
     ["site:kaggle.com", "Web Browsing"],
     ["site:ted.com", "Web Browsing"],
     ["site:duolingo.com", "Web Browsing"],
-    ["site:gmail.com", "Social & Entertainment"],
-    ["site:slack.com", "Social & Entertainment"],
-    ["site:zoom.us", "Social & Entertainment"],
-    ["site:skype.com", "Social & Entertainment"],
-    ["site:snapchat.com", "Social & Entertainment"],
-    ["site:bsky.app", "Social & Entertainment"],
-    ["site:linkedin.com", "Social & Entertainment"],
-    ["site:hulu.com", "Social & Entertainment"],
-    ["site:disneyplus.com", "Social & Entertainment"],
-    ["site:max.com", "Social & Entertainment"],
-    ["site:tv.apple.com", "Social & Entertainment"],
-    ["site:imdb.com", "Social & Entertainment"],
-    ["site:store.steampowered.com", "Social & Entertainment"],
-    ["site:chess.com", "Social & Entertainment"],
+    ["site:gmail.com", "Socials & Entertainment"],
+    ["site:slack.com", "Socials & Entertainment"],
+    ["site:zoom.us", "Socials & Entertainment"],
+    ["site:skype.com", "Socials & Entertainment"],
+    ["site:snapchat.com", "Socials & Entertainment"],
+    ["site:bsky.app", "Socials & Entertainment"],
+    ["site:linkedin.com", "Socials & Entertainment"],
+    ["site:hulu.com", "Socials & Entertainment"],
+    ["site:disneyplus.com", "Socials & Entertainment"],
+    ["site:max.com", "Socials & Entertainment"],
+    ["site:tv.apple.com", "Socials & Entertainment"],
+    ["site:imdb.com", "Socials & Entertainment"],
+    ["site:store.steampowered.com", "Socials & Entertainment"],
+    ["site:chess.com", "Socials & Entertainment"],
     ["site:todoist.com", "Web Browsing"],
     ["site:ai.meta.com", "Web Browsing"],
     ["site:dropbox.com", "Web Browsing"],

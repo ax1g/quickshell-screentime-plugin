@@ -1300,7 +1300,7 @@ function groupedApps(apps, maxSlices, minPct) {
 var DEFAULT_APP_CATEGORIES = [
   "Development",
   "Web Browsing",
-  "Social & Entertainment",
+  "Socials & Entertainment",
   "System & Utilities",
   "Other",
 ]
@@ -1334,19 +1334,19 @@ var BROWSER_CATEGORY_KEYS = {
 // pattern tests the raw, canonical and display names.
 var CATEGORY_MATCHERS = [
   {
-    category: "Social & Entertainment",
+    category: "Socials & Entertainment",
     re: /steam|lutris|heroic|cartridges|minetest|minecraft|prismlauncher|multimc|pollymc|bottles|retroarch|dolphin[-_]emu|pcsx2|rpcs3|yuzu|ryujinx|suyu|\bitch\b|playonlinux|gzdoom|openmw|\bosu\b|epic|\bgog\b|roblox|chess|lichess/,
   },
   {
-    category: "Social & Entertainment",
+    category: "Socials & Entertainment",
     re: /spotify|feishin|tauon|nuclear|lollypop|rhythmbox|elisa|amberol|shortwave|podcasts|high-tide|cider|celluloid|totem|\bvlc\b|\bmpv\b|kodi|jellyfin|plex|stremio|freetube|netflix|hulu|disney|popcorntime|ncmpcpp|\bcmus\b|\bmoc\b|mocp|ytkew|parabolic|\bclapper\b|\bshowtime\b|\beog\b|loupe|eom|ristretto|youtube|youtu\.be|twitch|vimeo|dailymotion|hbo|\bmax\b|primevideo|tv\.apple|crunchyroll|peacock|paramount|soundcloud|bandcamp|deezer|tidal|pandora|audible|imdb|rottentomatoes|letterboxd|myanimelist|theverge|arstechnica|techcrunch/,
   },
   {
-    category: "Social & Entertainment",
+    category: "Socials & Entertainment",
     re: /reddit|instagram|facebook|tiktok|tumblr|pinterest|mastodon|misskey|lemmy|cawbird|whalebird|tootle|tokodon|twitter|pinafore|hyperspace|mammoth|icecubes|\belk\b|photon|linkedin|(?:^|[:/])x\.com|snapchat|bluesky|bsky/,
   },
   {
-    category: "Social & Entertainment",
+    category: "Socials & Entertainment",
     re: /discord|vesktop|slack|telegram|whatsapp|messenger|\bsignal\b|teams|thunderbird|evolution|geary|mailspring|outlook|protonmail|tutanota|\bemail\b|gmail|\bzoom\b|jitsi|\bmeet\b|element|nheko|cinny|hexchat|pidgin|weechat|irssi|senpai|webex|skype|fastmail|\bzulip\b|beeper|ferdium|rambox|caprine|simplex/,
   },
   {
@@ -1744,9 +1744,18 @@ function daySpanView(
   var catColors = sanitizeCategoryColors(categoryColors, catNames)
   var dayTotal = Number(day && day.total) || 0
   var bounds = dayBounds(key)
+  var emptyCategories = []
+  for (var ec = 0; ec < catNames.length; ec++) {
+    emptyCategories.push({
+      category: catNames[ec],
+      ms: 0,
+      color: categoryColor(catNames[ec], accentHex, catNames, catColors),
+      apps: [],
+    })
+  }
   var empty = {
     segments: [],
-    categories: [],
+    categories: emptyCategories,
     axis: dayAxis(bounds),
     sessionStart: 0,
     sessionEnd: 0,
@@ -1814,27 +1823,23 @@ function daySpanView(
   var categories = []
   for (var c = 0; c < catNames.length; c++) {
     var name = catNames[c]
-    if (totals[name] > 0) {
-      var apps = []
-      var perApp = appTotals[name] || {}
-      for (var app in perApp) {
-        if (!Object.prototype.hasOwnProperty.call(perApp, app)) continue
-        apps.push({ app: app, ms: perApp[app] })
-      }
-      apps.sort(function (a, b) {
-        return b.ms - a.ms
-      })
-      categories.push({
-        category: name,
-        ms: totals[name],
-        color: categoryColor(name, accentHex, catNames),
-        apps: apps,
-      })
+    var catMs = totals[name] || 0
+    var apps = []
+    var perApp = appTotals[name] || {}
+    for (var app in perApp) {
+      if (!Object.prototype.hasOwnProperty.call(perApp, app)) continue
+      apps.push({ app: app, ms: perApp[app] })
     }
+    apps.sort(function (a, b) {
+      return b.ms - a.ms
+    })
+    categories.push({
+      category: name,
+      ms: catMs,
+      color: categoryColor(name, accentHex, catNames, catColors),
+      apps: apps,
+    })
   }
-  categories.sort(function (a, b) {
-    return b.ms - a.ms
-  })
   return {
     segments: segments,
     categories: categories,

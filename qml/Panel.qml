@@ -1004,6 +1004,21 @@ Panel {
                                         fontFamily: root.contentFontFamily
                                         tipBackground: root.bar ? root.bar.background : Color.background
                                         dayTotal: root.dayTotal
+                                        customCategories: root.customCategories
+                                        categoryOverrideEntries: root.categoryOverrideEntries
+                                        categoryNames: root.categoryNames
+                                        onCustomCategoryAdded: function (name, color) {
+                                            root.addCustomCategory(name, color);
+                                        }
+                                        onCustomCategoryRemoved: function (name) {
+                                            root.removeCustomCategory(name);
+                                        }
+                                        onCategoryOverrideAdded: function (app, category) {
+                                            root.addCategoryOverride(app, category);
+                                        }
+                                        onCategoryOverrideRemoved: function (app) {
+                                            root.removeCategoryOverride(app);
+                                        }
                                     }
 
                                     PanelSeparator {
