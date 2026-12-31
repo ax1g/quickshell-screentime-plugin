@@ -808,6 +808,7 @@ test("donut hover shows the slice percentage, not a duplicate duration", () => {
 
 test("day view swaps the donut page and the timeline page", () => {
   const timeline = comp("DayTimeline.qml")
+  const hourly = comp("HourlyChart.qml")
   // Donut by default; the retired demo toggle still opts in.
   assert.match(
     panel,
@@ -868,6 +869,8 @@ test("day view swaps the donut page and the timeline page", () => {
     panel,
     /peakHour: root\.dayHours \? root\.dayHours\.peakHour : -1/,
   )
+  // The hourly axis closes on 24 even though its last column is hour 23.
+  assert.match(hourly, /text: "24"/)
   // Legend categories collapse to per-site rows, collapsed by default.
   assert.match(timeline, /property var expanded/)
   assert.match(timeline, /function toggleCategory/)
