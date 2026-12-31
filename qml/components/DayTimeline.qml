@@ -22,6 +22,7 @@ Column {
     required property color foreground
     required property string fontFamily
     required property color tipBackground
+    property color accent: root.foreground
     property var customCategories: []
     property var categoryOverrideEntries: []
     property var categoryNames: []
