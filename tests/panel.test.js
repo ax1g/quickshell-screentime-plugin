@@ -383,7 +383,7 @@ test("help section links out to the tracker and marketplace", () => {
   assert.match(menu, /issues\/new/)
   assert.match(menu, /plugin\.html\?id=agx\.screen-time/)
   assert.match(menu, /Qt\.openUrlExternally\(modelData\.url\)/)
-  assert.match(menu, /github\.com\/ax1g\/quickshell-screentime-plugin/)
+  assert.match(menu, /github\.com\/ax1g\/screen-time/)
 })
 
 test("playful extras mute the header spins", () => {

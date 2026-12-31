@@ -290,9 +290,11 @@ function carrySpans(out, src) {
 }
 
 // Carry the live bucket into a new calendar day; null when unneeded.
-function rolloverIfNeeded(state, newKey) {
+// advanceRollover passes `model`: the object it rolls over comes from
+// closeActiveBucket and has no stateModel, and in QML Model is null.
+function rolloverIfNeeded(state, newKey, model) {
   if (newKey === state.todayKey) return null
-  var model = modelFor(state)
+  model = model || modelFor(state)
   var prev = state.days[newKey]
   var newToday =
     prev && typeof prev === "object"
@@ -341,7 +343,7 @@ function advanceRollover(state, now, newKey, suspendGapMs, lastTick, spanApp) {
     lastTick,
     spanApp,
   )
-  var patch = rolloverIfNeeded(closed, newKey)
+  var patch = rolloverIfNeeded(closed, newKey, modelFor(state))
   patch.activeApp = app
   patch.activeSpanApp = spanApp || app
   patch.activeStart = app ? now : 0

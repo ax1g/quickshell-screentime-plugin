@@ -47,6 +47,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   instead of piling up on the left.
 - RECHARGE MONTH always crowns the quietest tracked month — no more
   waiting two weeks for a new month to qualify.
+- Time around midnight is no longer lost when an app is focused as the day rolls over.
 
 ## [1.6.2] - 2026-09-17
 

@@ -1437,19 +1437,19 @@ Column {
             glyph: "\uf188",
             label: "Report a bug",
             sub: "Something broken? Tell us here",
-            url: "https://github.com/ax1g/quickshell-screentime-plugin/issues/new"
+            url: "https://github.com/ax1g/screen-time/issues/new"
         },
         {
             glyph: "\uf0eb",
             label: "Share an idea",
             sub: "A feature you wish existed",
-            url: "https://github.com/ax1g/quickshell-screentime-plugin/issues"
+            url: "https://github.com/ax1g/screen-time/issues"
         },
         {
             glyph: "\uf126",
             label: "Contribute",
             sub: "Pull requests welcome",
-            url: "https://github.com/ax1g/quickshell-screentime-plugin"
+            url: "https://github.com/ax1g/screen-time"
         },
         {
             glyph: "\uf004",
