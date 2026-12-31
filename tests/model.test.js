@@ -2332,7 +2332,7 @@ test("axisFracs thins ticks for short sessions", () => {
   assert.deepEqual(Model.axisFracs("junk"), [0, 1])
 })
 
-test("daySpanView sizes spans to the session, not midnight", () => {
+test("daySpanView places spans on a full 00:00–24:00 day", () => {
   const t0 = new Date(2026, 8, 21, 7, 0, 0).getTime()
   const day = {
     total: 0,
@@ -2344,20 +2344,23 @@ test("daySpanView sizes spans to the session, not midnight", () => {
     ],
   }
   const view = Model.daySpanView(day, "2026-09-21", "#e45b93")
-  // Session runs 07:00–07:16: the opening span fills from the left edge.
+  // Axis runs the whole local day, ending on 24:00; spans sit at their
+  // real clock positions instead of filling from the left edge.
   assert.equal(view.sessionStart, t0)
   assert.equal(view.sessionEnd, t0 + 960000)
   assert.equal(view.segments.length, 2)
   assert.equal(view.segments[0].app, "zen")
   assert.equal(view.segments[0].ms, 600000)
   assert.equal(view.segments[0].category, "Web Browsing")
-  assert.equal(view.segments[0].startFrac, 0)
-  assert.ok(Math.abs(view.segments[0].endFrac - 600 / 960) < 0.001)
+  assert.ok(Math.abs(view.segments[0].startFrac - 7 / 24) < 0.001)
+  assert.ok(Math.abs(view.segments[0].endFrac - 430 / 1440) < 0.001)
   for (const s of view.segments) assert.match(s.color, /^#[0-9a-f]{6}$/)
   assert.equal(view.categories[0].category, "Web Browsing")
   assert.equal(view.categories[0].ms, 600000)
-  assert.equal(view.axis[0].label, "07:00")
-  assert.equal(view.axis[view.axis.length - 1].label, "07:16")
+  assert.deepEqual(
+    view.axis.map((a) => a.label),
+    ["00:00", "06:00", "12:00", "18:00", "24:00"],
+  )
   // A ten-minute hop stays split; other apps never merge.
   const split = Model.daySpanView(
     {
@@ -2387,15 +2390,17 @@ test("daySpanView sizes spans to the session, not midnight", () => {
   assert.equal(blips.segments.length, 1)
   assert.equal(blips.segments[0].ms, 3000)
   assert.equal(blips.categories[0].ms, 3000)
-  assert.deepEqual(Model.daySpanView(null, "2026-09-21", "#e45b93"), {
-    segments: [],
-    categories: [],
-    axis: [],
-    sessionStart: 0,
-    sessionEnd: 0,
-    recordedMs: 0,
-    partial: false,
-  })
+  const empty = Model.daySpanView(null, "2026-09-21", "#e45b93")
+  assert.deepEqual(empty.segments, [])
+  assert.deepEqual(empty.categories, [])
+  assert.equal(empty.sessionStart, 0)
+  assert.equal(empty.sessionEnd, 0)
+  assert.equal(empty.recordedMs, 0)
+  assert.equal(empty.partial, false)
+  assert.deepEqual(
+    empty.axis.map((a) => a.label),
+    ["00:00", "06:00", "12:00", "18:00", "24:00"],
+  )
   // A legacy day with totals but no spans is partial, never fabricated.
   const legacy = Model.daySpanView(
     { total: 3600000, apps: { zen: 3600000 } },

@@ -2,11 +2,9 @@ import QtQuick
 import qs.Commons
 import "../../js/Model.js" as Model
 
-// Session timeline: one bar per focus span at its position in the user
-// session (first span to last), colored by category, with session ticks
-// and exact times on hover. Bars size relative to the session: the first
-// span fills the strip and earlier spans shrink as later usage extends
-// it. Gaps are honest: lock and untracked time leave the track empty.
+// Day timeline: one bar per focus span at its real clock position on a
+// 00:00–24:00 axis, colored by category, with exact times on hover.
+// Gaps are honest: lock and untracked time leave the track empty.
 // Spans record from this version on, so older days keep totals only.
 // Outer-id reads are idiomatic in delegates; muted for the linter.
 // qmllint disable unqualified

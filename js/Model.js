@@ -1556,31 +1556,47 @@ function dayBounds(key) {
   }
 }
 
+// Full-day axis ticks, ending on "24:00" rather than wrapping to 00:00.
+function dayAxis(bounds) {
+  if (!bounds) return []
+  var range = bounds.end - bounds.start
+  var fracs = axisFracs(range)
+  var axis = []
+  for (var f = 0; f < fracs.length; f++) {
+    axis.push({
+      frac: fracs[f],
+      label:
+        fracs[f] === 1 ? "24:00" : fmtClock(bounds.start + fracs[f] * range),
+    })
+  }
+  return axis
+}
+
 // One timeline derivation over a day's spans: { segments, categories,
-// axis, sessionStart, sessionEnd }. The track spans the user session —
-// first span start to last span end — so bars size relative to the day
-// lived, not to a fixed midnight grid: the first span fills the strip
-// and earlier spans shrink as later usage extends the session. Every
-// recorded span renders, so the strip accounts for exactly the day's
-// tracked time: sub-minute blips show as ticks and only truly
-// contiguous same-app spans rejoin, leaving every positive gap
-// visible. Segments sort by start and carry session fractions for
-// absolute placement; categories total the rendered time with stable
+// axis, sessionStart, sessionEnd, recordedMs, partial }. The track always
+// spans the local day 00:00–24:00, so each bar sits at its real clock
+// position and gaps stay honest; the axis ends on 24:00. Every recorded
+// span renders as a tick or wider, and only truly contiguous same-app
+// spans rejoin. Categories total the rendered time with stable
 // per-category colors for the legend, each carrying its per-app rows
-// (most-used first) for the collapsible legend; axis ticks the session
-// range. recordedMs and partial expose gaps against the day's total so
-// legacy days with totals but no spans never look fully accounted for.
+// (most-used first) for the collapsible legend. recordedMs and partial
+// expose gaps against the day's total so legacy days with totals but no
+// spans never look fully accounted for.
 function daySpanView(day, key, accentHex) {
   var dayTotal = Number(day && day.total) || 0
+  var bounds = dayBounds(key)
   var empty = {
     segments: [],
     categories: [],
-    axis: [],
+    axis: dayAxis(bounds),
     sessionStart: 0,
     sessionEnd: 0,
     recordedMs: 0,
     partial: dayTotal > 0,
   }
+  if (!bounds) return empty
+  var dayStart = bounds.start
+  var dayRange = bounds.end - dayStart
   var raw = spanList(day)
   var ordered = []
   for (var i = 0; i < raw.length; i++) {
@@ -1599,16 +1615,18 @@ function daySpanView(day, key, accentHex) {
       merged.push({ app: s.app, start: Number(s.start), end: Number(s.end) })
     }
   }
-  var kept = merged
-  if (!kept.length) return empty
+  var kept = []
   var recordedMs = 0
-  for (var m = 0; m < kept.length; m++)
-    recordedMs += kept[m].end - kept[m].start
+  for (var m = 0; m < merged.length; m++) {
+    var span = merged[m]
+    if (span.end <= dayStart || span.start >= bounds.end) continue
+    recordedMs += span.end - span.start
+    kept.push(span)
+  }
+  if (!kept.length) return empty
   var partial = dayTotal - recordedMs > 60000
   var sessionStart = kept[0].start
   var sessionEnd = kept[kept.length - 1].end
-  var range = sessionEnd - sessionStart
-  if (!(range > 0)) return empty
   var segments = []
   var totals = {}
   var appTotals = {}
@@ -1629,8 +1647,8 @@ function daySpanView(day, key, accentHex) {
       start: g.start,
       end: g.end,
       ms: ms,
-      startFrac: (g.start - sessionStart) / range,
-      endFrac: (g.end - sessionStart) / range,
+      startFrac: Math.max(0, Math.min(1, (g.start - dayStart) / dayRange)),
+      endFrac: Math.max(0, Math.min(1, (g.end - dayStart) / dayRange)),
       color: categoryColor(category, accentHex),
     })
   }
@@ -1658,18 +1676,10 @@ function daySpanView(day, key, accentHex) {
   categories.sort(function (a, b) {
     return b.ms - a.ms
   })
-  var fracs = axisFracs(range)
-  var axis = []
-  for (var f = 0; f < fracs.length; f++) {
-    axis.push({
-      frac: fracs[f],
-      label: fmtClock(sessionStart + fracs[f] * range),
-    })
-  }
   return {
     segments: segments,
     categories: categories,
-    axis: axis,
+    axis: empty.axis,
     sessionStart: sessionStart,
     sessionEnd: sessionEnd,
     recordedMs: recordedMs,
