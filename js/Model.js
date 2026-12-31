@@ -1127,8 +1127,13 @@ function newDay() {
   return { total: 0, apps: {} }
 }
 
-// Compact human duration: "0m", "45s", "23m", "3h", "2h 14m".
-// Non-finite input renders as zero rather than "Infinityh".
+function pad2(n) {
+  n = Math.max(0, Math.floor(Number(n) || 0))
+  return n < 10 ? "0" + n : String(n)
+}
+
+// Compact human duration: "0m", "45s", "23m", "03h 00m", "02h 14m".
+// Hours+minutes are zero-padded so lists line up. Non-finite -> "0m".
 function fmt(ms) {
   ms = Number(ms)
   if (!isFinite(ms)) ms = 0
@@ -1139,7 +1144,7 @@ function fmt(ms) {
   if (mins < 60) return mins + "m"
   var h = Math.floor(mins / 60)
   var m = mins % 60
-  return m === 0 ? h + "h" : h + "h " + m + "m"
+  return pad2(h) + "h " + pad2(m) + "m"
 }
 
 function fmtDelta(ms) {
@@ -1411,9 +1416,61 @@ function sanitizeCategoryColors(value, categories) {
   return out
 }
 
-function categoryNames(customCategories) {
+function sanitizeHiddenCategories(value) {
+  var out = []
+  var list = Array.isArray(value) ? value : []
+  for (var i = 0; i < list.length; i++) {
+    var name = typeof list[i] === "string" ? list[i].trim() : ""
+    if (!name) continue
+    var isDefault = false
+    for (var d = 0; d < DEFAULT_APP_CATEGORIES.length; d++) {
+      if (DEFAULT_APP_CATEGORIES[d].toLowerCase() === name.toLowerCase()) {
+        isDefault = true
+        break
+      }
+    }
+    if (isDefault && out.indexOf(name) === -1) out.push(name)
+  }
+  return out
+}
+
+function categoryNames(customCategories, hiddenCategories) {
   var custom = sanitizeCustomCategories(customCategories)
-  return DEFAULT_APP_CATEGORIES.concat(custom)
+  var hidden = sanitizeHiddenCategories(hiddenCategories)
+  var out = []
+  for (var d = 0; d < DEFAULT_APP_CATEGORIES.length; d++) {
+    var name = DEFAULT_APP_CATEGORIES[d]
+    var isHidden = false
+    for (var h = 0; h < hidden.length; h++) {
+      if (hidden[h].toLowerCase() === name.toLowerCase()) {
+        isHidden = true
+        break
+      }
+    }
+    if (!isHidden) out.push(name)
+  }
+  return out.concat(custom)
+}
+
+function hiddenCategoriesWith(value, name) {
+  var list = sanitizeHiddenCategories(value)
+  var n = String(name || "").trim()
+  if (!n) return list
+  for (var i = 0; i < list.length; i++)
+    if (list[i].toLowerCase() === n.toLowerCase()) return list
+  list.push(n)
+  return sanitizeHiddenCategories(list)
+}
+
+function hiddenCategoriesWithout(value, name) {
+  var list = sanitizeHiddenCategories(value)
+  var key = String(name || "")
+    .trim()
+    .toLowerCase()
+  var out = []
+  for (var i = 0; i < list.length; i++)
+    if (list[i].toLowerCase() !== key) out.push(list[i])
+  return out
 }
 
 function sanitizeCategoryOverrides(value, categories) {
@@ -1738,8 +1795,9 @@ function daySpanView(
   overrides,
   customCategories,
   categoryColors,
+  hiddenCategories,
 ) {
-  var catNames = categoryNames(customCategories)
+  var catNames = categoryNames(customCategories, hiddenCategories)
   var ov = sanitizeCategoryOverrides(overrides, catNames)
   var catColors = sanitizeCategoryColors(categoryColors, catNames)
   var dayTotal = Number(day && day.total) || 0
@@ -3278,6 +3336,9 @@ if (typeof module !== "undefined" && module && module.exports) {
     APP_CATEGORIES: APP_CATEGORIES,
     categoryNames: categoryNames,
     sanitizeCustomCategories: sanitizeCustomCategories,
+    sanitizeHiddenCategories: sanitizeHiddenCategories,
+    hiddenCategoriesWith: hiddenCategoriesWith,
+    hiddenCategoriesWithout: hiddenCategoriesWithout,
     sanitizeCategoryColors: sanitizeCategoryColors,
     sanitizeCategoryOverrides: sanitizeCategoryOverrides,
     categoryOverridePairs: categoryOverridePairs,
