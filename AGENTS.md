@@ -162,7 +162,7 @@ After a release PR lands, ship the tag and refresh the marketplace listing:
 1. **Create the GitHub release** on `main` with the changelog in the body
    (mirror the full `CHANGELOG.md` section — no "see CHANGELOG.md" pointer):
    ```bash
-   gh release create vX.Y.Z --repo ax1g/screen-time \
+   gh release create vX.Y.Z --repo ax1g/quickshell-screentime-plugin \
      --target main --title vX.Y.Z --notes-file /tmp/release-body.md
    ```
 2. **The Omarchy marketplace** (`plugins.omarchy.org`) lists this plugin as
@@ -180,7 +180,7 @@ After a release PR lands, ship the tag and refresh the marketplace listing:
    Verify and publish a newer upstream commit
 
    - **Plugin ID:** agx.screen-time
-   - **Repository URL:** https://github.com/ax1g/screen-time
+   - **Repository URL:** https://github.com/ax1g/quickshell-screentime-plugin
    - **Target commit:** <full 40-char SHA of main after the release merge>
 
    - [x] I understand that only the exact target commit can become a verified marketplace snapshot and that verification is not a security audit.'
