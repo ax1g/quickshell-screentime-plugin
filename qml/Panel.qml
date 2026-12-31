@@ -1146,6 +1146,12 @@ Panel {
         visible: root.showCategoryEditor
         z: 20
 
+        Rectangle {
+            anchors.fill: parent
+            color: "#000000"
+            opacity: 0.25
+        }
+
         MouseArea {
             anchors.fill: parent
             onClicked: root.showCategoryEditor = false
@@ -1158,9 +1164,9 @@ Panel {
             anchors.top: parent.top
             anchors.topMargin: Style.space(72)
             radius: Style.space(10)
-            color: root.bar ? root.bar.background : Color.background
+            color: root.bar ? Qt.lighter(root.bar.background, 1.15) : Color.background
             border.width: 1
-            border.color: Qt.rgba(root.contentForeground.r, root.contentForeground.g, root.contentForeground.b, 0.14)
+            border.color: Qt.rgba(Color.accent.r, Color.accent.g, Color.accent.b, 0.35)
             implicitHeight: editorCol.implicitHeight + Style.space(28)
 
             // Eat clicks so backdrop doesn't close when interacting.
