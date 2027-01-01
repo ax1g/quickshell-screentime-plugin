@@ -34,8 +34,7 @@ keyboard-first, fully local.
   and collapsible per-site rows. An hourly rhythm chart shows 24 bars with
   your peak hour called out, and SHOW MORE expands every category. Days
   recorded before timeline details existed say so plainly instead of
-  inventing timestamps. Experimental: the timeline may change before
-  the final 2.0.0 release.
+  inventing timestamps.
 - 52-week trend: paginated Mon–Sun pages with date-range headers
   (`Aug 31 – Sep 6, 2026 · W36`); click any day to inspect it, click again
   for today. Header total flips between time and share of the week's

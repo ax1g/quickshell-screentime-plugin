@@ -4,22 +4,21 @@ All notable changes to this project are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.0-rc.1] - 2026-12-31
+## [2.0.0] - 2027-01-01
 
 ### Added
 
-- Know your year at a glance: flip the yearly graph between month bars
-  and a GitHub-style activity heatmap with a toggle icon — your pick,
-  and the scroll position, persist across restarts. The heatmap opens
-  on the current month and mutes future days.
+- Know your year at a glance: the yearly overview opens on a GitHub-style
+  activity heatmap, with a toggle to flip to month bars — your pick and
+  the scroll position persist across restarts. The heatmap opens on the
+  current month and mutes future days.
 - Know your day at a glance: tap the eye beside the settings gear to
   flip from the apps donut to a 00:00–24:00 timeline of your day —
   every focus span lands at its real clock time in one of ten
   categories, with exact times on hover and collapsible per-site rows
   that SHOW MORE opens all at once. An hourly rhythm chart from 00 to
   24 calls out your peak hour. Older days without timing details say
-  so plainly instead of inventing timestamps. Experimental: the
-  timeline is new and may change before the final 2.0.0 release.
+  so plainly instead of inventing timestamps.
 - Screen limits replace screen goals: Off/4/6/8/10/12h presets framed
   as time left, with a warning badge in the bar and a countdown in the
   hero. Right-click the bar to cycle the total, the time left and the
@@ -37,6 +36,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Hovering a donut slice shows its share of the day, while the app list
   keeps the exact durations and the top-app insight drops its percentage
   so long app names have room to breathe.
+- Yearly day-count insight now shows active days and when tracking first
+  started.
 
 ### Fixed
 
