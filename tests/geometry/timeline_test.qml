@@ -21,6 +21,10 @@ TestCase {
         fontFamily: "monospace"
         tipBackground: "#101315"
         dayTotal: 3720000
+        recordedMs: 1620000
+        partial: false
+        showMore: false
+        listMaxHeight: 400
         segments: [
             { app: "zen", category: "Web Browsing", start: 25200000, end: 25800000, ms: 600000, startFrac: 0, endFrac: 0.217, color: "#e45b93" },
             { app: "foot", category: "System & Utilities", start: 26100000, end: 26160000, ms: 60000, startFrac: 0.326, endFrac: 0.348, color: "#d54b23" },
@@ -91,7 +95,8 @@ TestCase {
         var segs = [];
         for (var j = 0; j < strip.children.length; j++) {
             var child = strip.children[j];
-            if (String(child).indexOf("QQuickRectangle") === 0)
+            // Guide lines are 1px wide; segments are >= 2px.
+            if (String(child).indexOf("QQuickRectangle") === 0 && child.width > 1.5)
                 segs.push(child);
         }
         verify(segs.length === 3, "three segments: " + segs.length);
@@ -176,8 +181,13 @@ TestCase {
             fontFamily: "monospace",
             tipBackground: "#101315",
             dayTotal: 3600000,
+            recordedMs: 0,
+            partial: false,
+            showMore: false,
+            listMaxHeight: 200,
             segments: [],
-            categories: []
+            categories: [],
+            axis: []
         });
         verify(note !== null, "empty timeline instantiates");
         var found = false;
