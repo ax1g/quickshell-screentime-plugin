@@ -1147,6 +1147,20 @@ function fmt(ms) {
   return m === 0 ? h + "h" : h + "h " + m + "m"
 }
 
+// Whole-minute duration for compact lists: sub-minute values render as
+// "0m" instead of seconds so small noise does not read like real usage.
+function fmtMinutes(ms) {
+  ms = Number(ms)
+  if (!isFinite(ms)) ms = 0
+  ms = Math.max(0, Math.round(ms))
+  if (ms < 60000) return "0m"
+  var mins = Math.round(ms / 60000)
+  if (mins < 60) return mins + "m"
+  var h = Math.floor(mins / 60)
+  var m = mins % 60
+  return m === 0 ? h + "h" : h + "h " + m + "m"
+}
+
 // Aligned duration for summary rows: "0h 00m", "9h 02m".
 function fmtAligned(ms) {
   ms = Number(ms)
@@ -3130,11 +3144,23 @@ function yearFactsFromSummary(summary, year, todayKey, accentHex) {
     var daySum = 0
     for (var l = 0; l < dayTotals.length; l++) daySum += dayTotals[l].ms
 
+    var trackedSince = ""
+    if (Array.isArray(dayTotals) && dayTotals.length > 0) {
+      for (var di = 0; di < dayTotals.length; di++) {
+        var cand = String((dayTotals[di] || {}).date)
+        if (isFinite(dayMsUtc(cand))) {
+          trackedSince = cand
+          break
+        }
+      }
+    }
     out.push({
       glyph: "\uF0F3",
       label: "DAY COUNT",
-      value: "Active on " + active + " of " + span + " tracked days",
-      sub: "Day-one energy that keeps showing up.",
+      value: "Active for " + active + (active === 1 ? " day" : " days"),
+      sub: trackedSince
+        ? "Tracked since: " + trackedSince
+        : "Day-one energy that keeps showing up.",
     })
 
     if (streaks.longest > 1) {
@@ -3239,10 +3265,10 @@ function yearView(days, months, years, year, todayKey, accentHex) {
   }
 }
 
-// Year graph mode: month bars or the GitHub-style heatmap. Anything but
-// an explicit "heatmap" renders bars, so old installs keep the graph.
+// Year graph mode: month bars or the GitHub-style heatmap. Heatmap is
+// the default; an explicit "bars" keeps the month bars.
 function parseYearGraph(value) {
-  return String(value || "") === "heatmap" ? "heatmap" : "bars"
+  return String(value || "") === "bars" ? "bars" : "heatmap"
 }
 
 // Activity quartile for one heatmap day: 0 for rest days, 1–4 scaled
@@ -3388,6 +3414,7 @@ if (typeof module !== "undefined" && module && module.exports) {
     dayKey: dayKey,
     newDay: newDay,
     fmt: fmt,
+    fmtMinutes: fmtMinutes,
     fmtDelta: fmtDelta,
     fmtWords: fmtWords,
 

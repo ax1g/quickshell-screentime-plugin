@@ -21,6 +21,16 @@ test("fmt renders compact durations", () => {
   assert.equal(Model.fmt(-5000), "0m")
 })
 
+test("fmtMinutes rounds sub-minute values to 0m for compact lists", () => {
+  assert.equal(Model.fmtMinutes(0), "0m")
+  assert.equal(Model.fmtMinutes(1000), "0m")
+  assert.equal(Model.fmtMinutes(59999), "0m")
+  assert.equal(Model.fmtMinutes(60000), "1m")
+  assert.equal(Model.fmtMinutes(3540000), "59m")
+  assert.equal(Model.fmtMinutes(3600000), "1h")
+  assert.equal(Model.fmtMinutes(3660000), "1h 1m")
+})
+
 // fmtWords is the worded subtitle under the panel title ("Screen Time" /
 // "2 HOURS 10 MINUTES"); assertions must match that rendering exactly.
 test("fmtWords renders worded durations", () => {
@@ -1218,14 +1228,16 @@ test("trackedDays counts the full past year, not 31 days", () => {
   const years = { 2025: { "2025-06-01": HOUR_MS } }
   const cards = Model.yearFacts({}, {}, years, 2025, "2026-01-05")
   const dayCount = cards.find((c) => c.label === "DAY COUNT")
-  assert.equal(dayCount.value, "Active on 1 of 365 tracked days")
+  assert.equal(dayCount.value, "Active for 1 day")
+  assert.equal(dayCount.sub, "Tracked since: 2025-06-01")
 })
 
 test("trackedDays counts 366 for a past leap year", () => {
   const years = { 2024: { "2024-06-01": HOUR_MS } }
   const cards = Model.yearFacts({}, {}, years, 2024, "2026-01-05")
   const dayCount = cards.find((c) => c.label === "DAY COUNT")
-  assert.equal(dayCount.value, "Active on 1 of 366 tracked days")
+  assert.equal(dayCount.value, "Active for 1 day")
+  assert.equal(dayCount.sub, "Tracked since: 2024-06-01")
 })
 
 test("pruneDays with missing keepDays returns days untouched", () => {
@@ -1883,8 +1895,10 @@ test("upgrading retention preserves every millisecond", () => {
     (t, k) => t + ret.days[k].total,
     0,
   )
-  const afterArchive = Object.keys(ret.years[year]).reduce(
-    (t, k) => t + ret.years[year][k],
+  const afterArchive = Object.keys(ret.years).reduce(
+    (t, yk) =>
+      t +
+      Object.keys(ret.years[yk]).reduce((s, dk) => s + ret.years[yk][dk], 0),
     0,
   )
   assert.equal(afterDays + afterArchive + months["2026-07"], before)
@@ -2725,12 +2739,12 @@ test("heatLevel buckets rest days to zero and scales quartiles", () => {
   assert.equal(Model.heatLevel(99, 8), 4)
 })
 
-test("parseYearGraph defaults to bars", () => {
+test("parseYearGraph defaults to heatmap", () => {
   assert.equal(Model.parseYearGraph("heatmap"), "heatmap")
   assert.equal(Model.parseYearGraph("bars"), "bars")
-  assert.equal(Model.parseYearGraph(""), "bars")
-  assert.equal(Model.parseYearGraph(undefined), "bars")
-  assert.equal(Model.parseYearGraph(null), "bars")
+  assert.equal(Model.parseYearGraph(""), "heatmap")
+  assert.equal(Model.parseYearGraph(undefined), "heatmap")
+  assert.equal(Model.parseYearGraph(null), "heatmap")
 })
 
 test("yearHeatmap lays Monday-first weeks with pads and month labels", () => {
