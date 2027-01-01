@@ -49,7 +49,16 @@ Column {
     // Sticky position wins; otherwise the current month docks at the
     // right end (past years start at January). Data updates never
     // reset the scroll; only a new saved pick or month change does.
-    function restorePosition() {
+    // Re-applied when geometry becomes ready so first layout (width 0
+    // at creation) does not strand the view at x=0.
+    property string _restoreKey: ""
+    function restorePosition(force) {
+        if (heatScroll.width <= 0 || heatScroll.contentWidth <= 0)
+            return;
+        var key = root.savedWeek + "|" + root.currentMonth + "|" + root.weekCount;
+        if (!force && key === root._restoreKey)
+            return;
+        root._restoreKey = key;
         var maxX = Math.max(0, heatScroll.contentWidth - heatScroll.width);
         var target = 0;
         if (root.savedWeek >= 0) {
@@ -65,9 +74,12 @@ Column {
         heatScroll.contentX = Math.max(0, Math.min(target, maxX));
     }
 
-    onSavedWeekChanged: restorePosition()
-    onCurrentMonthChanged: restorePosition()
-    Component.onCompleted: Qt.callLater(restorePosition)
+    onSavedWeekChanged: restorePosition(true)
+    onCurrentMonthChanged: restorePosition(true)
+    onWeekCountChanged: restorePosition(true)
+    Component.onCompleted: Qt.callLater(function () {
+        root.restorePosition(true);
+    })
 
     // The scroll indicator floats over the grid's bottom edge instead
     // of taking a layout row: nested scroll chrome in the flow reads
@@ -85,6 +97,8 @@ Column {
             boundsBehavior: Flickable.StopAtBounds
             flickableDirection: Flickable.HorizontalFlick
             interactive: contentWidth > width
+            onWidthChanged: root.restorePosition(false)
+            onContentWidthChanged: root.restorePosition(false)
             onMovementEnded: {
                 var week = Math.round(heatScroll.contentX / root.colStep);
                 var maxWeek = Math.max(0, root.weeks.length - 1);

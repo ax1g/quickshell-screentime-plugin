@@ -887,7 +887,7 @@ test("day view swaps the donut page and the timeline page", () => {
 test("year graph toggles bars and heatmap in place with a persisted mode", () => {
   const drawer = qml("YearDrawer.qml")
   const heatmap = comp("YearHeatmap.qml")
-  // Anything unset renders bars like before.
+  // Anything unset renders the heatmap by default.
   assert.match(panel, /Model\.parseYearGraph\(root\.prefs\.yearGraph\)/)
   assert.match(panel, /yearGraph: root\.yearGraph/)
   assert.match(drawer, /signal yearGraphSelected\(string mode\)/)
@@ -915,9 +915,12 @@ test("heatmap scroll survives data updates", () => {
   const heatmap = comp("YearHeatmap.qml")
   // Weeks changing (new data) must not reset the scroll position.
   assert.doesNotMatch(heatmap, /onWeeksChanged: restorePosition\(\)/)
-  // Explicit position changes still re-restore.
-  assert.match(heatmap, /onSavedWeekChanged: restorePosition\(\)/)
-  assert.match(heatmap, /onCurrentMonthChanged: restorePosition\(\)/)
+  // Explicit position changes still re-restore, and geometry becoming
+  // ready reapplies the same target once.
+  assert.match(heatmap, /onSavedWeekChanged: restorePosition\(true\)/)
+  assert.match(heatmap, /onCurrentMonthChanged: restorePosition\(true\)/)
+  assert.match(heatmap, /onWeekCountChanged: restorePosition\(true\)/)
+  assert.match(heatmap, /onWidthChanged: root\.restorePosition\(false\)/)
 })
 
 test("widget and panel fall back to the bridge service for third-party bars", () => {

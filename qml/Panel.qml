@@ -325,7 +325,7 @@ Panel {
     readonly property var yearFacts: root.yearView ? root.yearView.facts : []
     readonly property var yearMonths: root.yearView ? root.yearView.months : []
     readonly property var yearDays: root.yearView ? root.yearView.days : []
-    // Bars or heatmap; anything unset renders bars like before.
+    // Bars or heatmap; anything unset renders the heatmap by default.
     readonly property string yearGraph: Model.parseYearGraph(root.prefs.yearGraph)
     // Sticky heatmap scroll, year-scoped; -1 opens on the current month.
     readonly property int heatmapSavedWeek: Model.parseHeatmapPos(root.prefs.heatmapPos, root.currentYear)
