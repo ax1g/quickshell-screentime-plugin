@@ -275,17 +275,13 @@ class MainTests(unittest.TestCase):
             ("garbage json", "not json", None),
             (
                 "non-string title",
-                json.dumps(
-                    {"pid": 0, "class": "steam_app_battlenet", "title": 123}
-                ),
+                json.dumps({"pid": 0, "class": "steam_app_battlenet", "title": 123}),
                 None,
             ),
         ]
         for name, result, error in cases:
             with self.subTest(name):
-                code, out = self._run_main_no_args(
-                    run_result=result, run_error=error
-                )
+                code, out = self._run_main_no_args(run_result=result, run_error=error)
                 self.assertEqual(code, 0)
                 self.assertEqual(out, "")
 
