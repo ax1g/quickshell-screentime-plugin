@@ -872,7 +872,7 @@ Column {
 
                                 Text {
                                     id: appTime
-                                    text: Model.fmt(modelData.ms)
+                                    text: Model.fmtMinutes(modelData.ms)
                                     color: root.foreground
                                     opacity: 0.45
                                     font.family: root.fontFamily
